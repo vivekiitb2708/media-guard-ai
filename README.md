@@ -6,7 +6,7 @@
 
 **Find black frames, freezes and silence in a batch of media exports.** Run the Python scanner locally, then open its JSON in a browser to see which files need review and where to look.
 
-**[Launch the interactive demo ↗](https://vivekiitb2708.github.io/media-guard-ai/)** · [Sample report](web/demo.json) · [Evaluation tasks](docs/evaluation.md) · [Implementation](mediaguard.py)
+**[Launch the interactive demo ↗](https://vivekiitb2708.github.io/media-guard-ai/)** · [Sample PDF](docs/sample-review.pdf) · [JSON](web/demo.json) · [Evaluation tasks](docs/evaluation.md) · [Implementation](mediaguard.py)
 
 [![Moving blue and violet ribbons from the eight-second test clip](web/poster.jpg)](https://vivekiitb2708.github.io/media-guard-ai/)
 
@@ -43,6 +43,17 @@ On Windows, use `py` if that is your Python launcher. To view reports fully offl
 ```sh
 python -m http.server 8000 --bind 127.0.0.1 --directory web
 ```
+
+### Send an editor a PDF
+
+From the source checkout, install the optional PDF dependency and convert a saved report.
+
+```sh
+python -m pip install "reportlab>=4,<5"
+python delivery.py review.json review.pdf --title "Episode 04 / Export review"
+```
+
+[Preview a synthetic review](docs/sample-review.pdf). Each finding includes its location and a suggested manual check. Use Latin-script file names supported by Helvetica. Review file names for confidentiality before sharing. The output must be a new file.
 
 ### Batch scan and thresholds
 

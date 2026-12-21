@@ -4,18 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MediaGuard AI · Media quality review</title>
-<meta name="description" content="Inspect FFmpeg quality reports, review flagged intervals and play a synthetic test clip.">
-<link rel="stylesheet" href="style.css?v=030">
-<script src="app.js?v=030" defer></script>
+<meta name="description" content="Scan short videos and audio locally in your browser. Review flagged moments and download a PDF.">
+<link rel="stylesheet" href="style.css?v=040">
+<script src="scanner.js?v=040" defer></script>
+<script src="pdf.js?v=040" defer></script>
+<script src="app.js?v=040" defer></script>
 </head>
 <body>
 <header><div class="wrap flex">
 <a class="brand" href="./"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#68edc0"/><path stroke="#102636" stroke-width="2.5" stroke-linecap="round" d="M6 16h3l3-8 5 16 3-12 3 4h3"/></svg>MediaGuard <b>AI</b></a>
-<nav><a href="#method">Run locally</a><a href="https://github.com/vivekiitb2708/media-guard-ai">GitHub ↗</a></nav></div></header>
+<nav><a href="#method">Full scan</a><a href="https://github.com/vivekiitb2708/media-guard-ai">GitHub ↗</a></nav></div></header>
 <main class="wrap">
 <div class="flex lead"><div><p class="kicker" id="source">SYNTHETIC DEMO</p>
 <h1>Media quality review</h1><p id="summary" aria-live="polite">Loading the sample report…</p></div>
-<div class="actions"><button id="reset" hidden>Load demo</button><button id="export" disabled>↓ Save JSON</button><button id="open">Open report</button><input type="file" id="upload" accept=".json,application/json" hidden></div></div>
+<div class="actions"><button id="reset" hidden>Load demo</button><button id="export" disabled>↓ Save JSON</button><button id="pdf" disabled>↓ Save PDF</button><button id="open">Open JSON</button><input type="file" id="upload" accept=".json,application/json" hidden></div></div>
+<section id="drop" aria-label="Browser quick scan">
+<div class="scanTop"><div><h2>Drop videos or audio here</h2>
+<p>Only on this device · Up to 10 files · 100 MB and 5 min each</p></div>
+<div class="actions"><button id="example">Scan sample</button><button id="pick">Choose files</button></div></div>
+<input type="file" multiple id="mediaFiles" accept="video/*,audio/*" hidden>
+<p class="limits">Quick scan checks black frames and freezes 4 times per second. Audio checks cover silence, clipping and stereo balance up to 50 MB and 2 min. Codec support varies.</p>
+<div id="running" hidden><div class="flex"><span id="work" role="status"></span><button id="cancel">Cancel</button></div><progress id="meter" max="100" value="0"></progress></div>
+</section>
 <p id="notice" role="alert" hidden></p>
 <div class="grid">
 <aside class="card"><h2>Scan queue</h2><div id="filters"><button aria-pressed="true" data-filter="all">All</button><button data-filter="review">Review</button><button data-filter="pass">Pass</button><button data-filter="error">Error</button></div><div id="files"></div></aside>
@@ -38,13 +48,13 @@
 <div id="issues"></div><hr><h3>Stream details</h3><dl id="details"></dl></section>
 </div>
 <div class="notes"><p id="hint">Select a finding to seek in the sample. Unmute to hear the test tone.</p><p>Local reports stay in this browser tab.</p></div>
-<details id="method"><summary>How to scan your own media</summary>
+<details id="method"><summary>Full analysis with Python and FFmpeg</summary>
 <p>Install Python 3.10+ and FFmpeg 6+ with ffprobe. Download the <a href="https://github.com/vivekiitb2708/media-guard-ai">source</a>, then run this from the project folder.</p>
 <pre>python -m pip install .
 python mediaguard.py "my-video.mp4" -o review.json</pre>
-<p>Choose Open report above and select the JSON. The Python scanner processes your file locally. This viewer reads saved results and only includes video for the ribbon demo.</p>
+<p>Choose Open JSON to see the results. Use this method for loudness, true peak, stream offsets, resolution limits and detailed video checks. The quick scan can miss brief events. Saved reports contain file names and measurements, without media.</p>
 </details>
 <details><summary>Detection rules and limits</summary><p id="rules"></p>
 <p id="pictureRules"></p><p>Intentional pauses and static scenes can trigger a review. The stream start difference is a timestamp check, not a measurement of lip sync. The scanner uses deterministic FFmpeg filters. No trained model runs here.</p></details>
-<footer class="flex"><span>MediaGuard AI · v0.3.0</span><a href="https://vivekiitb2708.github.io/">Vivek Kumar Verma ↗</a></footer>
+<footer class="flex"><span>MediaGuard AI · v0.4.0</span><a href="https://vivekiitb2708.github.io/">Vivek Kumar Verma ↗</a></footer>
 </main></body></html>

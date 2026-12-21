@@ -86,3 +86,19 @@ footer{margin:26px 0 45px}
 #explain{margin:12px 0 0;color:#d6e4eb}
 button.compareLink:after{content:"View ↗"}
 @media(max-width:550px){.pair{grid-template-columns:1fr}#modes button{padding:7px;font-size:12px}#compare .flex{flex-wrap:wrap}}
+#drop{padding:20px 24px;border:1.5px dashed #77ad9f;border-radius:15px;background:#eefbf6;margin:0 0 20px}
+#drop.over{background:#cdf6e8;border-color:#076251}
+#drop h2{font-size:20px}
+#drop p{font-size:14px;color:#345a55}
+#drop .limits{font-size:13px;color:#456563;margin-top:10px}
+.scanTop{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#running{margin-top:14px}
+#work{overflow-wrap:anywhere}
+#meter{width:100%;height:13px;accent-color:#006858}
+#pick,#pdf{background:#006858;border-color:#006858;color:white}
+#open{background:white;color:#233c50;border-color:#ced9e0}
+#open:hover{background:#edf5f6}
+#pick:hover,#pdf:hover{background:#005044}
+button:disabled{cursor:default;opacity:.55}
+.actions{flex-wrap:wrap;justify-content:flex-start}
+@media(max-width:550px){#drop{padding:14px}.lead{margin-bottom:12px}#drop .actions{width:100%}#drop button{flex:1}}

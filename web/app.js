@@ -8,6 +8,14 @@ const node = (tag, text, css) => {
   return item;
 };
 const labels = {
+  audio_limit: 'Audio skipped · exceeds 50 MB or 2 min',
+  audio_unavailable: 'Audio absent or unsupported · verify manually',
+  video_unavailable: 'Video track unavailable · check codec',
+  short_clip: 'Too short for reliable freeze screening',
+  duration_gap: 'Decoded audio and media durations differ by over 0.25 s',
+  decode_error: 'Cannot read media · try another codec or use the full scanner',
+  size_limit: 'File empty or above 100 MB',
+  duration_limit: 'Duration unknown or above 5 min',
   blur: 'Possible blur', noise: 'High noise estimate', blocking: 'Block edges',
   duplicates: 'Repeated grayscale frames', resolution: 'Below minimum resolution',
   bitrate: 'Outside bitrate range', unknown_bitrate: 'Bitrate unavailable',
@@ -19,7 +27,13 @@ const labels = {
 const selected = (el, value) => el.setAttribute('aria-pressed', String(value));
 const time = t => Number.isFinite(t) ? t.toFixed(2) + ' s' : 'Unknown';
 const video = byId('player');
-let report, demo, filter, active;
+let report, demo, filter, active, job;
+let previews=new Map();
+let revision=0;
+function release(urls) {
+  for (const url of urls.values()) URL.revokeObjectURL(url);
+  urls.clear();
+}
 
 function validLevels(m) {
   if (m == null) return true;
@@ -41,9 +55,11 @@ function drawAudio(m) {
   head.append(node('h3', 'Audio analysis'), node('small', 'Whole file'));
   box.append(head);
   const stats = node('div', null, 'stats');
-  for (const [title,value] of [['Integrated',fmt(m.integrated_lufs,'LUFS')],
-      ['True peak',fmt(m.true_peak_dbtp,'dBTP')],
-      ['Clipping runs',m.clip_runs.reduce((a,b)=>a+b,0)]]) {
+  const readings=Object.hasOwn(m,'sample_peak_dbfs') ?
+    [['Sample peak',fmt(m.sample_peak_dbfs,'dBFS')],['Channels',m.rms_dbfs.length]] :
+    [['Integrated',fmt(m.integrated_lufs,'LUFS')],['True peak',fmt(m.true_peak_dbtp,'dBTP')]];
+  readings.push(['Clipping runs',m.clip_runs.reduce((a,b)=>a+b,0)]);
+  for (const [title,value] of readings) {
     const item = node('div');
     item.append(node('small', title),node('strong', value));
     stats.append(item);
@@ -115,8 +131,9 @@ function drawPicture(f) {
 
 function valid(data) {
   const positive = x => Number.isFinite(x) && x > 0;
-  return ['0.1.0','0.2.0','0.3.0'].includes(data?.version) &&
-    ['black_s','freeze_s','silence_s','max_start_gap_ms'].every(k => positive(data.policy?.[k])) &&
+  const browser=data?.version==='0.4.0' && data.engine==='browser';
+  return (browser || ['0.1.0','0.2.0','0.3.0'].includes(data?.version)) &&
+    ['black_s','freeze_s','silence_s',browser?'step_s':'max_start_gap_ms'].every(k => positive(data.policy?.[k])) &&
     Array.isArray(data.files) && data.files.length && data.files.length <= 1000 &&
     data.files.every(f => typeof f?.name === 'string' && ['pass','review','error'].includes(f.status) &&
       validLevels(f.audio_metrics) && validPicture(f.video_metrics) &&
@@ -125,16 +142,19 @@ function valid(data) {
         Number.isFinite(e.start) && (e.end === null || Number.isFinite(e.end) && e.end > e.start)));
 }
 
-function load(data, isDemo) {
-  if (!valid(data)) throw new Error('Choose a MediaGuard 0.1.0 to 0.3.0 report with 1–1,000 files.');
+function load(data, isDemo, urls=new Map()) {
+  if (!valid(data)) throw new Error('Choose a MediaGuard 0.1.0 to 0.4.0 report with 1–1,000 files.');
+  release(previews);
+  previews=urls;
   report = data;
+  byId('pdf').disabled=false;
   demo = isDemo;
   filter = 'all';
   active = report.files[0];
   byId('notice').hidden = true;
   byId('reset').hidden = demo;
   byId('export').disabled = false;
-  put('source', demo ? 'Synthetic demo' : 'Local report');
+  put('source', demo ? 'Synthetic demo' : data.engine==='browser' ? (data.sample?'Quick scan · sample':'Browser quick scan') : 'Local report');
   const count = state => data.files.filter(x => x.status === state).length;
   put('summary', data.files.length + ' files  ·  ' + count('review') + ' for review  ·  ' +
     count('pass') + ' passed  ·  ' + count('error') + ' errors');
@@ -150,6 +170,7 @@ function load(data, isDemo) {
     p.quiet_db + ' dB · Stream start gap > ' + p.max_start_gap_ms + ' ms.' +
     (p.imbalance_db ? ' Stereo difference above ' + p.imbalance_db +
       ' dB or one silent channel triggers review. Three consecutive same-sign samples at or above 99.99% of full scale suggest clipping.' : ''));
+  if(data.engine==='browser') put('rules','Black ≥ 0.5 s · Low motion ≥ 0.75 s · Silence ≥ 0.5 s. Video is sampled at 4 Hz. Audio is decoded at 48 kHz. The full scanner adds stream timing, loudness and picture metrics.');
   draw();
 }
 
@@ -178,10 +199,13 @@ function inspect(f) {
   video.pause();
   drawAudio(f?.audio_metrics);
   drawPicture(f);
-  const preview = demo && f?.name === 'ribbon.mp4';
+  const local=previews.get(f);
+  const preview=Boolean(local) || (demo && f?.name === 'ribbon.mp4');
+  video.poster=local?'':'poster.jpg';
+  video.setAttribute('aria-label',local ? 'Local preview of '+f.name : 'Sample video');
   video.hidden = !preview;
   if (preview) {
-    video.src = 'ribbon.mp4';
+    video.src = local || 'ribbon.mp4';
     video.muted = true;
   } else {
     video.removeAttribute('src');
@@ -189,8 +213,8 @@ function inspect(f) {
   }
   byId('placeholder').hidden = preview || Boolean(f?.audio_metrics || f?.video_metrics);
   put('placeholder', f ? 'Report only · No preview attached' : 'No matching files');
-  put('hint', preview ? 'Select a finding to seek. Unmute for the test tone.' :
-    'Playback is available for the ribbon demo only.');
+  put('hint', local ? 'Choose a time range to play it. Load demo to clear local previews.' : preview ? 'Select a finding to seek. Unmute for the test tone.' :
+    'Saved reports contain measurements only.');
   put('name', f?.name ?? 'Preview');
   put('status', f?.status || '');
   byId('status').className = f ? 'flag ' + f.status : '';
@@ -202,7 +226,10 @@ function inspect(f) {
   put('metadata', [v && v.width + ' × ' + v.height, v?.codec_name, a?.codec_name,
     Number.isFinite(f.duration) && time(f.duration)].filter(Boolean).join('  /  '));
   put('end', time(f.duration));
-  const info = {'Frame rate': v?.avg_frame_rate, 'Sample rate': a && a.sample_rate + ' Hz',
+  const info = report.engine==='browser' ?
+    {'Video samples':f.browser_samples,'Decoded rate':a && a.sample_rate+' Hz',
+     'Channels':a?.channels,'Avg. bitrate':f.bit_rate && Math.round(f.bit_rate/1000)+' kb/s',
+     'Method':'Browser quick scan'} : {'Frame rate': v?.avg_frame_rate, 'Sample rate': a && a.sample_rate + ' Hz',
     'Channels': a?.channels, 'Bitrate': f.bit_rate && Math.round(f.bit_rate/1000) + ' kb/s',
     'Audio − video': Number.isFinite(f.start_gap_ms) ? f.start_gap_ms + ' ms' : '—'};
   for (const [key,value] of Object.entries(info)) {
@@ -257,19 +284,100 @@ byId('upload').onchange = async event => {
   if (!file) return;
   event.target.value = '';
   if (file.size > 5_000_000) return warn('Choose a report smaller than 5 MB.');
-  try { load(JSON.parse(await file.text()),false); }
-  catch { warn('Invalid report. Use JSON from MediaGuard 0.1.0 to 0.3.0 with 1–1,000 files.'); }
+  const id=++revision;
+  try { const data=JSON.parse(await file.text()); if(id===revision) load(data,false); }
+  catch { warn('Invalid report. Use JSON from MediaGuard 0.1.0 to 0.4.0 with 1–1,000 files.'); }
 };
-byId('export').onclick = () => {
-  const link = node('a');
-  link.href = URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
-  link.download = 'mediaguard-report.json';
+function download(contents,type,name) {
+  const link=node('a');
+  link.href=URL.createObjectURL(new Blob([contents],{type}));
+  link.download=name;
   link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href),1000);
-};
-async function loadDemo() {
-  try { load(await (await fetch('demo.json?v=030')).json(),true); }
-  catch { warn('Could not load the demo. Serve the web directory over HTTP or open a local JSON report.'); }
+  setTimeout(()=>URL.revokeObjectURL(link.href),5000);
 }
-byId('reset').onclick = loadDemo;
+byId('export').onclick=()=>download(JSON.stringify(report,null,2),'application/json','mediaguard-report.json');
+byId('pdf').onclick=()=>download(reviewPDF(report,labels,demo || report.sample),'application/pdf','mediaguard-review.pdf');
+
+async function loadDemo() {
+  const id=++revision;
+  try {
+    const data=await (await fetch('demo.json?v=040')).json();
+    if(id===revision) load(data,true);
+  } catch {
+    if(id===revision) warn('Could not load the demo. Serve the web directory over HTTP or open a local JSON report.');
+  }
+}
+byId('reset').onclick=loadDemo;
+
+function busy(value) {
+  byId('running').hidden=!value;
+  for(const id of ['pick','example','reset','open','pdf','export'])
+    byId(id).disabled=value || (!report && ['pdf','export'].includes(id));
+  byId('drop').setAttribute('aria-busy',String(value));
+}
+
+async function run(files, sample=false) {
+  if(job || (!sample && !files.length)) return;
+  if(files.length>10) return warn('Select up to 10 files at a time.');
+  revision++;
+  job=new AbortController();
+  const {signal}=job;
+  const urls=new Map(), data={version:'0.4.0',engine:'browser',sample,policy:QuickScan.policy,files:[]};
+  byId('notice').hidden=true;
+  byId('meter').value=0;
+  put('work','Preparing scan…');
+  busy(true);
+  try {
+    if(sample) {
+      const response=await fetch('ribbon.mp4',{signal});
+      if(!response.ok) throw new Error('Sample could not be loaded.');
+      files=[new File([await response.blob()],'ribbon.mp4',{type:'video/mp4'})];
+    }
+    for (const [i,file] of files.entries()) {
+      signal.throwIfAborted();
+      const url=URL.createObjectURL(file);
+      const update=fraction=>{
+        const pct=Math.floor(100*(i+fraction)/files.length);
+        byId('meter').value=pct;
+        put('work',(i+1)+' / '+files.length+' · '+file.name+' · '+pct+'%');
+      };
+      update(0);
+      try {
+        const row=await QuickScan.scan(file,url,update,signal);
+        data.files.push(row);
+        if(row.status==='error') URL.revokeObjectURL(url);
+        else urls.set(row,url);
+        update(1);
+      } catch(err) { URL.revokeObjectURL(url); throw err; }
+    }
+    signal.throwIfAborted();
+    load(data,false,urls);
+    byId('summary').scrollIntoView({block:'nearest'});
+  } catch(err) {
+    release(urls);
+    warn(signal.aborted?'Scan cancelled. Previous results kept.':'Scan interrupted. Try a smaller file or the full scanner.');
+  } finally {
+    job=null;
+    busy(false);
+    if(!report) loadDemo();
+  }
+}
+
+byId('cancel').onclick=()=>{job?.abort();put('work','Cancelling…');};
+byId('example').onclick=()=>run([],true);
+byId('pick').onclick=()=>byId('mediaFiles').click();
+byId('mediaFiles').onchange=e=>{
+  const files=Array.from(e.target.files);
+  e.target.value='';
+  run(files);
+};
+const drop=byId('drop');
+for(const event of ['dragover','drop']) window.addEventListener(event,e=>e.preventDefault());
+drop.ondragover=e=>{e.preventDefault();if(!job)drop.classList.add('over');};
+drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{
+  e.preventDefault();
+  drop.classList.remove('over');
+  run(Array.from(e.dataTransfer.files));
+};
 loadDemo();

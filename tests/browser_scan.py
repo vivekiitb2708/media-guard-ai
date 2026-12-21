@@ -1,0 +1,69 @@
+"""Run against a static web/ directory via Playwright and Chrome."""
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import json
+from pathlib import Path
+import tempfile
+import threading
+import wave
+
+from playwright.sync_api import sync_playwright
+
+root = Path(__file__).resolve().parents[1]
+server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=str(root/"web")))
+threading.Thread(target=server.serve_forever, daemon=True).start()
+with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
+    browser = pw.chromium.launch(channel="chrome")
+    page = browser.new_page()
+    errors, requests = [], []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.on("request", lambda req: requests.append((req.method, req.url)))
+    page.goto(f"http://127.0.0.1:{server.server_port}/")
+    page.wait_for_function("document.querySelector('#summary').innerText.includes('7 files')")
+    page.locator("#example").click()
+    page.wait_for_function("document.querySelector('#source').textContent.includes('sample')")
+    print(page.locator("#issues").inner_text())
+    assert "Black frames" in page.locator("#issues").inner_text()
+    assert "Frozen video" in page.locator("#issues").inner_text()
+    page.locator("#issues button").first.click()
+    assert page.locator("#player").evaluate("v=>v.currentTime") >= 1.7
+    wav = Path(folder)/"quiet.wav"
+    with wave.open(str(wav),"wb") as w:
+        w.setparams((1,2,48000,0,"NONE","NONE"))
+        w.writeframes(bytes(96000))
+    bad = Path(folder)/"broken.mp4"
+    bad.write_bytes(b"invalid file")
+    requests.clear()
+    page.locator("#mediaFiles").set_input_files([bad,wav,root/"web/ribbon.mp4"])
+    page.wait_for_function("document.querySelector('#summary').innerText.includes('3 files')")
+    print(page.locator("#summary").inner_text())
+    assert "1 errors" in page.locator("#summary").inner_text()
+    page.locator(".file").nth(1).click()
+    assert "Silence" in page.locator("#issues").inner_text()
+    assert all(method=="GET" and not url.startswith("http") for method,url in requests), requests
+    for selector,ext in [("#pdf","pdf"),("#export","json")]:
+        with page.expect_download() as dl:
+            page.locator(selector).click()
+        path=Path(folder)/("test."+ext)
+        dl.value.save_as(path)
+        if ext=="pdf":
+            assert path.read_bytes().startswith(b"%PDF-")
+        else:
+            data=json.loads(path.read_text())
+            assert data["files"][1]["events"][0]["kind"]=="silence"
+            assert data["files"][2]["browser_samples"]==32
+            assert "blob:" not in path.read_text()
+    page.locator("#reset").click()
+    page.wait_for_function("document.querySelector('#summary').innerText.includes('7 files')")
+    page.locator("#upload").set_input_files(path)
+    page.wait_for_function("document.querySelector('#summary').innerText.includes('3 files')")
+    assert page.locator("#player").is_hidden()
+    page.locator("#example").click()
+    page.locator("#cancel").click()
+    page.locator("#notice").wait_for()
+    assert "cancelled" in page.locator("#notice").inner_text()
+    page.set_viewport_size({"width":390,"height":860})
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert not errors, errors
+    browser.close()
+server.shutdown()

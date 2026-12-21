@@ -131,7 +131,9 @@ function drawPicture(f) {
 
 function valid(data) {
   const positive = x => Number.isFinite(x) && x > 0;
-  const browser=data?.version==='0.4.0' && data.engine==='browser';
+  const browser=['0.4.0','0.5.0'].includes(data?.version) && data.engine==='browser';
+  if (data?.version==='0.5.0' && !['studio','project'].every(k =>
+    typeof data.brand?.[k]==='string' && data.brand[k].length<=32)) return false;
   return (browser || ['0.1.0','0.2.0','0.3.0'].includes(data?.version)) &&
     ['black_s','freeze_s','silence_s',browser?'step_s':'max_start_gap_ms'].every(k => positive(data.policy?.[k])) &&
     Array.isArray(data.files) && data.files.length && data.files.length <= 1000 &&
@@ -143,7 +145,7 @@ function valid(data) {
 }
 
 function load(data, isDemo, urls=new Map()) {
-  if (!valid(data)) throw new Error('Choose a MediaGuard 0.1.0 to 0.4.0 report with 1–1,000 files.');
+  if (!valid(data)) throw new Error('Choose a MediaGuard 0.1.0 to 0.5.0 report with 1–1,000 files.');
   release(previews);
   previews=urls;
   report = data;
@@ -171,7 +173,7 @@ function load(data, isDemo, urls=new Map()) {
     p.quiet_db + ' dB · Stream start gap > ' + p.max_start_gap_ms + ' ms.' +
     (p.imbalance_db ? ' Stereo difference above ' + p.imbalance_db +
       ' dB or one silent channel triggers review. Three consecutive same-sign samples at or above 99.99% of full scale suggest clipping.' : ''));
-  if(data.engine==='browser') put('rules','Black ≥ 0.5 s · Low motion ≥ 0.75 s · Silence ≥ 0.5 s. Video is sampled at 4 Hz. Audio is decoded at 48 kHz. The full scanner adds stream timing, loudness and picture metrics.');
+  if(data.engine==='browser') put('rules','Black ≥ '+p.black_s+' s · Low motion ≥ '+p.freeze_s+' s · Silence ≥ '+p.silence_s+' s. Video is sampled at 4 Hz. Audio is decoded at 48 kHz. The full scanner adds stream timing, loudness and picture metrics.');
   draw();
 }
 
@@ -287,7 +289,7 @@ byId('upload').onchange = async event => {
   if (file.size > 5_000_000) return warn('Choose a report smaller than 5 MB.');
   const id=++revision;
   try { const data=JSON.parse(await file.text()); if(id===revision) load(data,false); }
-  catch { warn('Invalid report. Use JSON from MediaGuard 0.1.0 to 0.4.0 with 1–1,000 files.'); }
+  catch { warn('Invalid report. Use JSON from MediaGuard 0.1.0 to 0.5.0 with 1–1,000 files.'); }
 };
 function download(contents,type,name) {
   const link=node('a');
@@ -311,19 +313,35 @@ async function loadDemo() {
 byId('reset').onclick=loadDemo;
 
 function busy(value) {
+  byId('options').disabled=value;
   byId('running').hidden=!value;
   for(const id of ['pick','example','reset','open','pdf','export'])
     byId(id).disabled=value || (!report && ['pdf','export'].includes(id));
   byId('drop').setAttribute('aria-busy',String(value));
 }
 
+const durations=['black_s','freeze_s','silence_s'];
+byId('defaults').onclick=()=>{
+  for(const k of durations) byId(k).value=QuickScan.policy[k];
+  byId('studio').value=byId('project').value='';
+};
+
 async function run(files, sample=false) {
   if(job || (!sample && !files.length)) return;
   if(files.length>10) return warn('Select up to 10 files at a time.');
+  for(const k of durations) {
+    if(!byId(k).checkValidity()) {
+      byId('settings').open=true;
+      byId(k).reportValidity();
+      return;
+    }
+  }
+  const scanner=QuickScan.create(Object.fromEntries(durations.map(k=>[k,byId(k).valueAsNumber])));
+  const brand={studio:byId('studio').value.trim(),project:byId('project').value.trim()};
   revision++;
   job=new AbortController();
   const {signal}=job;
-  const urls=new Map(), data={version:'0.4.0',engine:'browser',sample,policy:QuickScan.policy,files:[]};
+  const urls=new Map(), data={version:'0.5.0',engine:'browser',sample,brand,policy:scanner.policy,files:[]};
   byId('notice').hidden=true;
   byId('meter').value=0;
   put('work','Preparing scan…');
@@ -344,7 +362,7 @@ async function run(files, sample=false) {
       };
       update(0);
       try {
-        const row=await QuickScan.scan(file,url,update,signal);
+        const row=await scanner.scan(file,url,update,signal);
         data.files.push(row);
         if(row.status==='error') URL.revokeObjectURL(url);
         else urls.set(row,url);

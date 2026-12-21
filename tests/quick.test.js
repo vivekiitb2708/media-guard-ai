@@ -29,3 +29,20 @@ test('PDF cross reference survives escaped names and multiple pages',()=>{
   assert.equal(data.slice(offset,offset+4),'xref');
   assert.ok(data.includes('Page 2'));
 });
+
+test('custom duration changes stay inside a single batch',()=>{
+  const custom=scan.create({black_s:1.25,freeze_s:2,silence_s:2});
+  const events=[], tracker=custom.pictureTracker(events);
+  [0,0,0,0,80,80,80,80,100].forEach((v,i)=>tracker.add(i/4,new Uint8Array(64).fill(v)));
+  tracker.finish(2.25);
+  custom.audio({sampleRate:48000,length:48000,numberOfChannels:1,
+    getChannelData:()=>new Float32Array(48000)},{events,flags:[]});
+  assert.deepEqual(events,[]);
+  assert.equal(scan.policy.black_s,.5);
+  for(const n of [0,.3,10.25,NaN]) assert.throws(()=>scan.create({black_s:n}),RangeError);
+});
+test('browser PDF preserves branding and minimum durations',()=>{
+  const data=pdf({engine:'browser',brand:{studio:'Test Studio',project:'Cut 02'},
+    policy:scan.create({black_s:1.25}).policy,files:[]},{},false);
+  for(const s of ['Test Studio','Cut 02','Black 1.25']) assert.ok(data.includes(s));
+});

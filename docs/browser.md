@@ -1,6 +1,6 @@
 # Quick scan in your browser
 
-Open [MediaGuard](https://vivekiitb2708.github.io/media-guard-ai/?v=040). Choose **Scan sample** for a fresh scan of the included ribbon video. The initial seven-file demo contains saved Python results. **Load demo** restores those examples.
+Open [MediaGuard](https://vivekiitb2708.github.io/media-guard-ai/?v=050). Choose **Scan sample** for a fresh scan of the included ribbon video. The initial seven-file demo contains saved Python results. **Load demo** restores those examples.
 
 1. Drag a batch into the green panel or use **Choose files**. Start with a short MP4 or WAV supported by your browser.
 2. Keep the tab open. Progress shows the current file and percentage of the batch. Cancel discards the new batch and preserves the previous report. A running browser audio decode may need to finish first.
@@ -18,9 +18,15 @@ The browser decodes selected files through local object URLs. The app makes no r
 | Batch size | Up to 10 files, each up to 100 MB and 300 seconds | Local compute and per-process timeout |
 | Video | Black and near-static intervals sampled every 250 ms | FFmpeg intervals, full grayscale repeats, sampled spatial checks |
 | Audio | Up to 50 MB and 120 seconds, subject to codec support | Integrated loudness, true peak, stream timing and channel checks |
-| Output | Browser JSON 0.4.0, PDF summary | Scanner JSON 0.3.0, optional editor PDF |
+| Output | Browser JSON 0.5.0, PDF summary | Scanner JSON 0.3.0, optional editor PDF |
 
-### Review rules
+### Reproduce a threshold change
+
+Run **Scan sample** with defaults. The one-second blackout appears at 2–3 s. Set **Black frames** to 1.25 s, enter optional studio and project labels, then scan the sample again. The blackout now falls below the minimum. Check the PDF and JSON before sharing. Reset settings restores defaults for future scans. Each scan keeps its original settings. Opening JSON restores the report without changing the next scan settings. Browser 0.4.0 reports remain readable.
+
+The three duration controls accept 0.25–10 seconds in 0.25-second increments. Raising them can hide genuine faults. For client work, record the agreed thresholds and confirm flagged moments manually. The [pricing page](https://vivekiitb2708.github.io/media-guard-ai/pricing.html) opens an email draft with no attachments. Quotes and payment are handled separately.
+
+### Default review rules
 
 The video element seeks to 4 sample positions per second. Frames are drawn at 160 × 90. A sample is black when at least 98% of luminance values are at most 25/255. Black intervals need 0.5 seconds. A freeze needs 0.75 seconds between near-identical nonblack samples with mean absolute brightness difference at most 0.6. Static title cards can trigger warnings. Fast cuts and very short glitches may be missed. Browser seeking can shift boundaries.
 

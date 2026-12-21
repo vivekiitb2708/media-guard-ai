@@ -5,19 +5,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MediaGuard AI · Media quality review</title>
 <meta name="description" content="Scan short videos and audio locally in your browser. Review flagged moments and download a PDF.">
-<link rel="stylesheet" href="style.css?v=040">
-<script src="scanner.js?v=040" defer></script>
-<script src="pdf.js?v=040" defer></script>
-<script src="app.js?v=040" defer></script>
+<link rel="stylesheet" href="style.css?v=050">
+<script src="scanner.js?v=050" defer></script>
+<script src="pdf.js?v=050" defer></script>
+<script src="app.js?v=050" defer></script>
 </head>
 <body>
 <header><div class="wrap flex">
 <a class="brand" href="./"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#68edc0"/><path stroke="#102636" stroke-width="2.5" stroke-linecap="round" d="M6 16h3l3-8 5 16 3-12 3 4h3"/></svg>MediaGuard <b>AI</b></a>
-<nav><a href="#method">Full scan</a><a href="https://github.com/vivekiitb2708/media-guard-ai">GitHub ↗</a></nav></div></header>
+<nav><a href="pricing.html">Pricing</a><a href="#method">Full scan</a><a href="https://github.com/vivekiitb2708/media-guard-ai">GitHub ↗</a></nav></div></header>
 <main class="wrap">
 <div class="flex lead"><div><p class="kicker" id="source">SYNTHETIC DEMO</p>
 <h1>Media quality review</h1><p id="summary" aria-live="polite">Loading the sample report…</p></div>
 <div class="actions"><button id="reset" hidden>Load demo</button><button id="export" disabled>↓ Save JSON</button><button id="pdf" disabled>↓ Save PDF</button><button id="open">Open JSON</button><input type="file" id="upload" accept=".json,application/json" hidden></div></div>
+<details id="settings">
+<summary>Scan thresholds &amp; report branding</summary>
+<p>Applies to your next scan. Set minimum durations from 0.25 to 10 seconds in steps of 0.25.</p>
+<fieldset id="options">
+<label>Black frames (s)<input id="black_s" type="number" min=".25" max="10" step=".25" required value="0.5"></label>
+<label>Freeze (s)<input id="freeze_s" type="number" min=".25" max="10" step=".25" required value="0.75"></label>
+<label>Silence (s)<input id="silence_s" type="number" min=".25" max="10" step=".25" required value="0.5"></label>
+<label>Studio or reviewer<input id="studio" maxlength="32" placeholder="Optional"></label>
+<label>Client or project<input id="project" maxlength="32" placeholder="Optional"></label>
+<button id="defaults">Reset settings</button>
+</fieldset>
+<p>Names appear in PDF and JSON exports. Use Latin characters for the PDF. Changing settings leaves existing reports unchanged.</p>
+</details>
 <section id="drop" aria-label="Browser quick scan">
 <div class="scanTop"><div><h2>Drop videos or audio here</h2>
 <p>Only on this device · Up to 10 files · 100 MB and 5 min each</p></div>
@@ -56,5 +69,5 @@ python mediaguard.py "my-video.mp4" -o review.json</pre>
 </details>
 <details><summary>Detection rules and limits</summary><p id="rules"></p>
 <p id="pictureRules"></p><p>Intentional pauses and static scenes can trigger a review. The stream start difference is a timestamp check, not a measurement of lip sync. The scanner uses deterministic FFmpeg filters. No trained model runs here.</p></details>
-<footer class="flex"><span>MediaGuard AI · v0.4.0</span><a href="https://vivekiitb2708.github.io/">Vivek Kumar Verma ↗</a></footer>
+<footer class="flex"><span>MediaGuard AI · v0.5.0</span><a href="https://vivekiitb2708.github.io/">Vivek Kumar Verma ↗</a></footer>
 </main></body></html>

@@ -1,8 +1,16 @@
 'use strict';
 // Browser quick scan. No network access or persistent storage.
-const QuickScan = (() => {
+function createScan(options={}) {
   const policy = {black_s:0.5, freeze_s:0.75, silence_s:0.5, quiet_db:-50,
     imbalance_db:6, step_s:0.25, width:160, height:90, still_delta:0.6};
+
+  for (const key of ['black_s','freeze_s','silence_s']) {
+    const value=options[key] ?? policy[key];
+    if (!Number.isFinite(value) || value<0.25 || value>10 || !Number.isInteger(value*4))
+      throw new RangeError('Use 0.25 to 10 seconds in steps of 0.25.');
+    policy[key]=value;
+  }
+  Object.freeze(policy);
 
   function waitFor(el, event, signal) {
     signal.throwIfAborted();
@@ -172,6 +180,7 @@ const QuickScan = (() => {
       media.load();
     }
   }
-  return {scan,policy,pictureTracker,audio};
-})();
+  return {scan,policy,pictureTracker,audio,create:createScan};
+}
+const QuickScan=createScan();
 if (typeof module !== 'undefined') module.exports=QuickScan;

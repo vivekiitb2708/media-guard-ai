@@ -19,6 +19,17 @@ function reviewPDF(report, labels, demo) {
     text(40,795,'Automated screening only. Confirm findings manually. See JSON for the complete record.',9);
     text(508,795,'Page '+pages.length,9,true,teal);
     y=149;
+    if(quick) {
+      const p=report.policy;
+      text(40,y,'Minimum duration (s)    /    Black '+p.black_s+'    /    Freeze '+p.freeze_s+'    /    Silence '+p.silence_s,10,true,teal);
+      y+=20;
+      for(const [key,title] of [['studio','Studio'],['project','Client / project']]) {
+        if(report.brand?.[key]) {
+          text(40,y,title+'    /    '+clean(report.brand[key]).slice(0,32),11,true,navy);
+          y+=20;
+        }
+      }
+    }
   }
   function line(value) {
     if(y>760){page();heading(true);}

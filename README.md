@@ -6,11 +6,13 @@
 
 **Check a batch of media exports before delivery.** Drop short videos or audio into the browser to review black frames, freezes and audio faults. Select a finding to replay it, then download a PDF or JSON report. The full Python scanner adds picture quality, loudness and delivery checks.
 
-**[Open MediaGuard ↗](https://vivekiitb2708.github.io/media-guard-ai/?v=040)** · [Sample PDF](docs/sample-review.pdf) · [JSON](web/demo.json) · [Evaluation tasks](docs/evaluation.md) · [Implementation](mediaguard.py)
+**[Open MediaGuard ↗](https://vivekiitb2708.github.io/media-guard-ai/?v=050)** · [Sample PDF](docs/sample-review.pdf) · [JSON](web/demo.json) · [Evaluation tasks](docs/evaluation.md) · [Implementation](mediaguard.py)
 
 [![Moving blue and violet ribbons from the eight-second test clip](web/poster.jpg)](https://vivekiitb2708.github.io/media-guard-ai/)
 
-## Browser quick scan · 0.4.0
+## Browser quick scan · 0.5.0
+
+Open **Scan thresholds & report branding** before scanning to add a studio and client name or adjust minimum event durations. The same settings appear in the PDF and JSON. [Compare free scans and paid audits](https://vivekiitb2708.github.io/media-guard-ai/pricing.html).
 
 Select **Scan sample** to analyze the bundled video, or choose up to 10 files from your device. Your media stays local. No Python installation is required for the quick scan.
 
@@ -35,7 +37,7 @@ These measurements come from [the included MP4](web/ribbon.mp4). Six synthetic f
 
 ## Video inspection · 0.3.0
 
-Choose **visual-check.mkv** in the [dashboard](https://vivekiitb2708.github.io/media-guard-ai/?v=040). Switch between the blur, noise and block edge examples to see the same target under each condition.
+Choose **visual-check.mkv** in the [dashboard](https://vivekiitb2708.github.io/media-guard-ai/?v=050). Switch between the blur, noise and block edge examples to see the same target under each condition.
 
 | Clean | Blur | Noise | Block edges |
 | --- | --- | --- | --- |

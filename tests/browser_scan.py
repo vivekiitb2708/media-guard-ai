@@ -34,6 +34,10 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         w.writeframes(bytes(96000))
     bad = Path(folder)/"broken.mp4"
     bad.write_bytes(b"invalid file")
+    page.locator("#settings summary").click()
+    page.fill("#studio","Demo Studio")
+    page.fill("#project","Trailer")
+    page.fill("#black_s","1.25")
     requests.clear()
     page.locator("#mediaFiles").set_input_files([bad,wav,root/"web/ribbon.mp4"])
     page.wait_for_function("document.querySelector('#summary').innerText.includes('3 files')")
@@ -48,11 +52,14 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         path=Path(folder)/("test."+ext)
         dl.value.save_as(path)
         if ext=="pdf":
+            assert b"Demo Studio" in path.read_bytes() and b"Black 1.25" in path.read_bytes()
             assert path.read_bytes().startswith(b"%PDF-")
         else:
             data=json.loads(path.read_text())
             assert data["files"][1]["events"][0]["kind"]=="silence"
             assert data["files"][2]["browser_samples"]==32
+            assert data["brand"]["project"]=="Trailer"
+            assert not any(e["kind"]=="black" for e in data["files"][2]["events"])
             assert "blob:" not in path.read_text()
     page.locator("#reset").click()
     page.wait_for_function("document.querySelector('#summary').innerText.includes('7 files')")
@@ -77,6 +84,16 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert all(method=="GET" and not url.startswith("http") for method,url in requests
                if not url.endswith(("demo.json?v=040","ribbon.mp4","poster.jpg"))), requests
+    page.locator("#defaults").click()
+    assert page.input_value("#black_s")=="0.5"
+    data["version"]="0.4.0"
+    del data["brand"]
+    path.write_text(json.dumps(data))
+    page.locator("#upload").set_input_files(path)
+    page.wait_for_function("document.querySelector('#summary').innerText.includes('3 files')")
+    page.get_by_text("Pricing",exact=True).click()
+    assert page.locator("#quote").get_attribute("href").startswith("mailto:vivekiitb2708@gmail.com?")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert not errors, errors
     browser.close()
 server.shutdown()

@@ -102,3 +102,22 @@ button.compareLink:after{content:"View ↗"}
 button:disabled{cursor:default;opacity:.55}
 .actions{flex-wrap:wrap;justify-content:flex-start}
 @media(max-width:550px){#drop{padding:14px}.lead{margin-bottom:12px}#drop .actions{width:100%}#drop button{flex:1}}
+#options,.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));align-items:end;gap:16px;border:0;padding:0;margin:20px 0 0}
+#options label{font-weight:600;font-size:14px}
+#options input{display:block;width:100%;margin-top:6px;border:1px solid #b4c6ce;border-radius:7px;padding:9px;font:inherit;color:inherit}
+#options input:invalid{border-color:#a43226}
+.offer{max-width:960px;margin:6vh auto}
+.offer h1{margin:12px 0}
+.offer p{max-width:65ch}
+.plans{grid-template-columns:1fr 1fr;align-items:stretch;margin:32px 0}
+.plans article{padding:30px;display:flex;flex-direction:column;gap:14px}
+.plans h2{font-size:28px}
+.plans ul{padding-left:20px;line-height:1.9;margin:0 0 15px}
+.plans .paid{background:#102636;color:white}
+.paid p{color:#ccdfeb}
+.paid .kicker{color:#68edc0}
+.plans a{background:#eaf5f3;color:#104339;border-radius:8px;padding:12px;text-align:center;font-weight:700;text-decoration:none;margin-top:auto}
+.paid a{background:#68edc0}
+.offer>p{margin:10px 0;overflow-wrap:anywhere}
+header .wrap{flex-wrap:wrap}
+@media(max-width:680px){.plans{grid-template-columns:1fr}.plans article{padding:22px}}

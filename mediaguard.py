@@ -1,5 +1,6 @@
 """Local quality checks for finite media files. Python 3.10+ and FFmpeg."""
 import argparse
+import mg_audio
 import json
 import math
 import re
@@ -7,10 +8,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 NUMBER = r"(-?[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?\d+)?)"
 POLICY = {"black_s": 0.5, "freeze_s": 0.75, "silence_s": 0.5,
-          "quiet_db": -50, "freeze_db": -60, "max_start_gap_ms": 80}
+          "quiet_db": -50, "freeze_db": -60, "max_start_gap_ms": 80, "imbalance_db": 6}
 
 
 def execute(args):
@@ -68,7 +69,7 @@ def scan(path, policy=None):
     if not path.is_file():
         raise ValueError("Expected a local file")
     p = {**POLICY, **(policy or {})}
-    for key in ("black_s", "freeze_s", "silence_s", "max_start_gap_ms"):
+    for key in ("black_s", "freeze_s", "silence_s", "max_start_gap_ms", "imbalance_db"):
         if not math.isfinite(p[key]) or p[key] <= 0:
             raise ValueError("Durations and timing limit must be positive and finite")
     source = ["-protocol_whitelist", "file", "-i", str(path)]
@@ -91,7 +92,7 @@ def scan(path, policy=None):
             flags.append("missing_audio")
     if audio:
         cmd.extend(["-map", f"0:{audio['index']}", "-af",
-                    f"silencedetect=n={p['quiet_db']}dB:d={p['silence_s']}"])
+                    f"silencedetect=n={p['quiet_db']}dB:d={p['silence_s']},ebur128=peak=true:framelog=verbose"])
     gap = None
     if video and audio:
         a, v = (seconds(s.get("start_time")) for s in (audio, video))
@@ -101,11 +102,18 @@ def scan(path, policy=None):
                 flags.append("start_gap")
         else:
             flags.append("unknown_start")
-    log = execute(cmd + ["-f", "null", "-"]).stderr
+    cmd.extend(["-f", "null", "-"])
+    metrics = None
+    if audio:
+        log, metrics = mg_audio.decode(cmd, audio)
+        flags.extend(mg_audio.flags(metrics, p["imbalance_db"]))
+    else:
+        log = execute(cmd).stderr
     if "Output file is empty" in log or "nothing was encoded" in log:
         raise ValueError("No frames decoded")
     events = intervals(log, duration)
     return {"name": path.name, "duration": duration, "start_gap_ms": gap,
+            "audio_metrics": metrics,
             "bit_rate": meta["format"].get("bit_rate"),
             "video": {k: video.get(k) for k in ("codec_name", "width", "height",
                                                 "avg_frame_rate")} if video else None,
@@ -131,7 +139,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("files", nargs="+", type=Path)
     parser.add_argument("-o", "--output", type=Path, help="Create a new JSON report")
-    for option in ("black_s", "freeze_s", "silence_s", "max_start_gap_ms"):
+    for option in ("black_s", "freeze_s", "silence_s", "max_start_gap_ms", "imbalance_db"):
         parser.add_argument("--" + option.replace("_", "-"), type=float, default=POLICY[option])
     args = vars(parser.parse_args(argv))
     files, output = args.pop("files"), args.pop("output")

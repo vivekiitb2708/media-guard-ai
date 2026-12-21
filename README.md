@@ -14,7 +14,7 @@
 
 1. Open **ribbon.mp4** in the [demo](https://vivekiitb2708.github.io/media-guard-ai/).
 2. Select **Black frames**, **Silence** or **Frozen video** to jump to the measured interval. Unmute to hear the tone.
-3. Select **Pass** to isolate the clean control. Choose **All** to return to the five-file queue.
+3. Select **Pass** to isolate the clean control. Choose **All** to return to the six-file queue.
 
 | Injected fault | Measured interval | What a reviewer should check |
 | --- | --- | --- |
@@ -22,7 +22,15 @@
 | Muted tone | 4.01–5.50 s | Did the source have the same pause? |
 | Held frame | 6.40–8.00 s | Was the last shot supposed to move? |
 
-These measurements come from [the included MP4](web/ribbon.mp4). Four synthetic files trigger review and one passes. The video player is available for the ribbon example. The other cases demonstrate report inspection.
+These measurements come from [the included MP4](web/ribbon.mp4). Five synthetic files trigger review and one passes. The video player is available for the ribbon example. The other cases demonstrate report inspection.
+
+## Audio quality review · 0.2.0
+
+Select **stereo-check.wav** in the [dashboard](https://vivekiitb2708.github.io/media-guard-ai/). The recording has a deliberate flat peak in the left channel at 1 s and a quieter right channel. The reference run measured −11.5 LUFS integrated, +1.1 dBTP true peak and a +12.05 dB left/right difference. Use the [sample PDF](docs/sample-review.pdf) for a compact editor handoff.
+
+- Review each channel for runs of three or more consecutive near-full-scale samples with the same sign.
+- Compare stereo RMS levels against a configurable 6 dB default. Intentional panning can exceed it.
+- Inspect loudness and true peak against your own delivery specification. These readings alone do not certify compliance.
 
 ## Run locally
 
@@ -59,6 +67,7 @@ python delivery.py review.json review.pdf --title "Episode 04 / Export review"
 
 ```sh
 python samples.py
+python mediaguard.py samples/stereo-check.wav --imbalance-db 6 -o stereo.json
 python mediaguard.py samples/control.mkv samples/dropouts.mkv samples/hold.mkv samples/muted.mkv -o batch.json
 python mediaguard.py samples/dropouts.mkv --silence-s 2 --black-s 2 --freeze-s 2
 ```
@@ -96,7 +105,7 @@ python -m unittest discover -s tests -v
 node --check web/app.js
 ```
 
-[Thirteen tests](tests/test_guard.py) exercise real FFmpeg decoding, timestamp offsets, malformed inputs, threshold changes and the bundled sample. Node is only needed for the JavaScript syntax check. [GitHub Actions](.github/workflows/tests.yml) runs both checks.
+[24 tests](tests/) exercise real FFmpeg decoding, timestamp offsets, malformed inputs, threshold changes and the bundled sample. Node is only needed for the JavaScript syntax check. [GitHub Actions](.github/workflows/tests.yml) runs both checks.
 
 To regenerate the optional artwork and demo dataset, run `python samples.py` in a fresh checkout, install `requirements-demo.txt` and run `python make_demo.py`. This overwrites the demo files and requires libx264 and AAC encoding. Codec versions can change the precise timing and bitrate.
 
@@ -105,7 +114,8 @@ To regenerate the optional artwork and demo dataset, run `python samples.py` in 
 | Path | Purpose |
 | --- | --- |
 | [mediaguard.py](mediaguard.py) | Scanner, event parser and batch command |
-| [samples.py](samples.py) | Four generated control and fault clips |
+| [mg_audio.py](mg_audio.py) | Streaming PCM checks and EBU R128 summary parsing |
+| [samples.py](samples.py) | Five generated control and fault clips |
 | [make_demo.py](make_demo.py) | Procedural ribbon animation and report builder |
 | [web/](web/) | Static HTML, CSS, JavaScript and sample media |
 | [docs/evaluation.md](docs/evaluation.md) | Reproducible tasks and scoring rules |

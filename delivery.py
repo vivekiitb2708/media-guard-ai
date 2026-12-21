@@ -1,10 +1,12 @@
-"""Export an editor-facing PDF from a MediaGuard 0.1.0 scan."""
+"""Export an editor-facing PDF from a MediaGuard 0.1.0 or 0.2.0 scan."""
 import argparse
 import json
 from html import escape
 from pathlib import Path
 
 ACTIONS = {
+    "clip_risk": ("Possible clipping", "Check the waveform and listen for distortion."),
+    "stereo_imbalance": ("Stereo imbalance", "Compare channel levels with the intended pan."),
     "black": ("Black frames", "Check for an intended fade or a missing shot."),
     "silence": ("Silence", "Compare with the source for a pause or lost audio."),
     "freeze": ("Frozen video", "Verify the held frame against the edit timeline."),
@@ -26,6 +28,10 @@ def stamp(value):
 def findings(row):
     for flag in row["flags"]:
         location = f"{row['start_gap_ms']:+g} ms" if flag == "start_gap" else "Whole file"
+        if flag == "clip_risk":
+            t, ch = min((t, i+1) for i,t in enumerate(row["audio_metrics"]["first_clip_s"])
+                        if t is not None)
+            location = f"Audio ch {ch} / {stamp(t)}"
         yield (location, *ACTIONS[flag])
     for event in row["events"]:
         yield (stamp(event["start"]) + " - " + stamp(event["end"]), *ACTIONS[event["kind"]])
@@ -37,8 +43,8 @@ def generate(data, title, output):
     from reportlab.platypus import SimpleDocTemplate, Paragraph, Table, TableStyle, Spacer
     from reportlab.lib.pagesizes import A4
 
-    if data["version"] != "0.1.0" or not data["files"]:
-        raise ValueError("Expected a nonempty 0.1.0 scan")
+    if data["version"] not in ("0.1.0", "0.2.0") or not data["files"]:
+        raise ValueError("Expected a nonempty 0.1.0 or 0.2.0 scan")
     doc = SimpleDocTemplate(output, pagesize=A4, leftMargin=40, rightMargin=40,
                             topMargin=45, bottomMargin=54, title=title)
     navy, teal = "#112B40", "#006B5E"
@@ -67,17 +73,27 @@ def generate(data, title, output):
             items.append([p(location, 9), p(kind, 9, True), p(action, 9)])
         if len(items) == 1:
             items.append([p("Whole file", 9), p("No flags", 9), p("Continue with the editorial review.", 9)])
+        m = row.get("audio_metrics")
+        if m:
+            def value(key, unit):
+                return f"{m[key]} {unit}" if m[key] is not None else "N/A"
+            detail = f"{sum(m['clip_runs'])} suspected runs"
+            if m["left_minus_right_db"] is not None:
+                detail += f" / L-R {m['left_minus_right_db']} dB"
+            items.append([p(value("integrated_lufs","LUFS"),9), p(value("true_peak_dbtp","dBTP"),9), p(detail,9)])
         table = Table(items, colWidths=[120,100,283], repeatRows=1)
         table.setStyle(TableStyle([
             ("SPAN",(0,0),(1,0)), ("BACKGROUND",(0,0),(-1,0),colors.HexColor(navy)),
             ("ROWBACKGROUNDS",(0,1),(-1,-1),[colors.HexColor("#EDF5F5"),colors.HexColor("#F6F9FB")]),
-            ("VALIGN",(0,0),(-1,-1),"MIDDLE"), ("TOPPADDING",(0,0),(-1,-1),6),
-            ("BOTTOMPADDING",(0,0),(-1,-1),6)]))
+            ("VALIGN",(0,0),(-1,-1),"MIDDLE"), ("TOPPADDING",(0,0),(-1,-1),5),
+            ("BOTTOMPADDING",(0,0),(-1,-1),5)]))
         body.extend([table, Spacer(1, 10)])
     q = data["policy"]
     body.extend([p("Detection settings", 10, True, teal),
                  p(f"Black frames from {q['black_s']} s, freeze from {q['freeze_s']} s, silence from {q['silence_s']} s. "
                    f"Check missing audio and start gaps above {q['max_start_gap_ms']} ms. Stream timing alone cannot verify lip sync.", 9)])
+    if "imbalance_db" in q:
+        body.append(p(f"Stereo review above {q['imbalance_db']} dB or one silent side. Clipping times are relative to audio start. Confirm suspected clipping manually.", 9))
     doc.build(body, onFirstPage=footer, onLaterPages=footer)
 
 

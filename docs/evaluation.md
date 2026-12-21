@@ -6,6 +6,7 @@ Generate inputs with `python samples.py`. Run the candidate first, then use `pyt
 
 | Input | Required outcome under default policy |
 | --- | --- |
+| samples/stereo-check.wav | One suspected left-channel clip at 1 s and a +12.05 dB channel difference within 0.05 dB |
 | samples/control.mkv | Pass without alerts |
 | samples/dropouts.mkv | Black from 1–2 s and silence near 3–4.5 s. Avoid double-counting the blackout as frozen video |
 | samples/hold.mkv | Freeze beginning near 4 s through EOF |

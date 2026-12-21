@@ -40,7 +40,7 @@ def main():
         proc.stdin.close()
         if proc.wait():
             raise RuntimeError("Video encoding failed")
-    report = batch([target, *sorted(Path("samples").glob("*.mkv"))])
+    report = batch([target, Path("samples/stereo-check.wav"), *sorted(Path("samples").glob("*.mkv"))])
     Path("web/demo.json").write_text(json.dumps(report, indent=2)+"\n")
 
 

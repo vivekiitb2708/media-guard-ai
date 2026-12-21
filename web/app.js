@@ -8,6 +8,7 @@ const node = (tag, text, css) => {
   return item;
 };
 const labels = {
+  clip_risk: 'Possible clipping', stereo_imbalance: 'Stereo imbalance',
   black: 'Black frames', silence: 'Silence', freeze: 'Frozen video',
   missing_audio: 'No audio stream', unknown_start: 'Timing unavailable',
   start_gap: 'Stream start gap', scan_error: 'Scan failed · check the terminal'
@@ -17,19 +18,64 @@ const time = t => Number.isFinite(t) ? t.toFixed(2) + ' s' : 'Unknown';
 const video = byId('player');
 let report, demo, filter, active;
 
+function validLevels(m) {
+  if (m == null) return true;
+  const value = x => x === null || Number.isFinite(x);
+  return Array.isArray(m.rms_dbfs) && m.rms_dbfs.length > 0 &&
+    [m.rms_dbfs, m.first_clip_s, m.clip_runs].every(a =>
+      Array.isArray(a) && a.length === m.rms_dbfs.length && a.every(value)) &&
+    m.clip_runs.every((n,i) => Number.isInteger(n) && n >= 0 && (!n || Number.isFinite(m.first_clip_s[i]))) &&
+    [m.true_peak_dbtp,m.integrated_lufs,m.left_minus_right_db].every(value);
+}
+
+function drawAudio(m) {
+  const box = byId('levels');
+  box.replaceChildren();
+  box.hidden = !m;
+  if (!m) return;
+  const fmt = (value, unit) => value === null ? 'Unavailable' : value.toFixed(2) + ' ' + unit;
+  const head = node('div', null, 'flex');
+  head.append(node('h3', 'Audio analysis'), node('small', 'Whole file'));
+  box.append(head);
+  const stats = node('div', null, 'stats');
+  for (const [title,value] of [['Integrated',fmt(m.integrated_lufs,'LUFS')],
+      ['True peak',fmt(m.true_peak_dbtp,'dBTP')],
+      ['Clipping runs',m.clip_runs.reduce((a,b)=>a+b,0)]]) {
+    const item = node('div');
+    item.append(node('small', title),node('strong', value));
+    stats.append(item);
+  }
+  box.append(stats);
+  m.rms_dbfs.forEach((db,i) => {
+    const name = m.rms_dbfs.length === 2 ? ['Left','Right'][i] : 'Ch ' + (i+1);
+    const row = node('div', null, 'meter');
+    const track = node('div');
+    const bar = node('span');
+    bar.style.width = (db === null ? 0 : Math.min(100,Math.max(0,(60+db)*100/60))) + '%';
+    track.append(bar);
+    row.append(node('span', name), track, node('span', db === null ? 'Silent' : fmt(db,'dBFS')));
+    box.append(row);
+    if (m.clip_runs[i]) box.append(node('small',name + ' · First suspected clip at ' +
+      m.first_clip_s[i].toFixed(4) + ' s from audio start'));
+  });
+  box.append(node('small','RMS scale −60 to 0 dBFS' +
+    (m.left_minus_right_db === null ? '' : ' · Left − right ' + fmt(m.left_minus_right_db,'dB'))));
+}
+
 function valid(data) {
   const positive = x => Number.isFinite(x) && x > 0;
-  return data?.version === '0.1.0' &&
+  return ['0.1.0','0.2.0'].includes(data?.version) &&
     ['black_s','freeze_s','silence_s','max_start_gap_ms'].every(k => positive(data.policy?.[k])) &&
     Array.isArray(data.files) && data.files.length && data.files.length <= 1000 &&
     data.files.every(f => typeof f?.name === 'string' && ['pass','review','error'].includes(f.status) &&
+      validLevels(f.audio_metrics) &&
       Array.isArray(f.flags) && f.flags.every(k => Object.hasOwn(labels,k)) &&
       Array.isArray(f.events) && f.events.every(e => ['black','silence','freeze'].includes(e.kind) &&
         Number.isFinite(e.start) && (e.end === null || Number.isFinite(e.end) && e.end > e.start)));
 }
 
 function load(data, isDemo) {
-  if (!valid(data)) throw new Error('Choose a MediaGuard 0.1.0 report with 1–1,000 files.');
+  if (!valid(data)) throw new Error('Choose a MediaGuard 0.1.0 or 0.2.0 report with 1–1,000 files.');
   report = data;
   demo = isDemo;
   filter = 'all';
@@ -44,7 +90,9 @@ function load(data, isDemo) {
   const p = data.policy;
   put('rules', 'Black frames ≥ ' + p.black_s + ' s · Freeze ≥ ' + p.freeze_s +
     ' s at ' + p.freeze_db + ' dB · Silence ≥ ' + p.silence_s + ' s at ' +
-    p.quiet_db + ' dB · Stream start gap > ' + p.max_start_gap_ms + ' ms.');
+    p.quiet_db + ' dB · Stream start gap > ' + p.max_start_gap_ms + ' ms.' +
+    (p.imbalance_db ? ' Stereo difference above ' + p.imbalance_db +
+      ' dB or one silent channel triggers review. Three consecutive same-sign samples at or above 99.99% of full scale suggest clipping.' : ''));
   draw();
 }
 
@@ -71,6 +119,7 @@ function draw() {
 
 function inspect(f) {
   video.pause();
+  drawAudio(f?.audio_metrics);
   const preview = demo && f?.name === 'ribbon.mp4';
   video.hidden = !preview;
   if (preview) {
@@ -80,7 +129,7 @@ function inspect(f) {
     video.removeAttribute('src');
     video.load();
   }
-  byId('placeholder').hidden = preview;
+  byId('placeholder').hidden = preview || Boolean(f?.audio_metrics);
   put('placeholder', f ? 'Report only · No preview attached' : 'No matching files');
   put('hint', preview ? 'Select a finding to seek. Unmute for the test tone.' :
     'Playback is available for the ribbon demo only.');
@@ -144,7 +193,7 @@ byId('upload').onchange = async event => {
   event.target.value = '';
   if (file.size > 5_000_000) return warn('Choose a report smaller than 5 MB.');
   try { load(JSON.parse(await file.text()),false); }
-  catch { warn('Invalid report. Use JSON from MediaGuard 0.1.0 with 1–1,000 files.'); }
+  catch { warn('Invalid report. Use JSON from MediaGuard 0.1.0 or 0.2.0 with 1–1,000 files.'); }
 };
 byId('export').onclick = () => {
   const link = node('a');

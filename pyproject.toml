@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "media-guard-ai"
-version = "0.1.0"
+version = "0.2.0"
 description = "Local FFmpeg media quality checks with JSON reports"
 requires-python = ">=3.10"
 dependencies = []
@@ -13,4 +13,4 @@ dependencies = []
 mediaguard = "mediaguard:main"
 
 [tool.setuptools]
-py-modules = ["mediaguard"]
+py-modules = ["mediaguard", "mg_audio"]

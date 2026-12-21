@@ -1,4 +1,4 @@
-# Report contract · 0.1.0
+# Report contract · 0.2.0
 
 A JSON object contains a version, the policy applied to the batch and an ordered files array. See [demo.json](../web/demo.json) for a complete example.
 
@@ -26,4 +26,12 @@ Use trusted, finite local media. Only the first video stream excluding cover art
 
 A title card can be static, a fade can be black and a pause can be silent. Compare against the source before rejecting an export. A matching stream start does not prove synchronized content. Drift needs repeated shared markers or a separate content-based method. The parser consumes FFmpeg log messages, so rerun tests when changing FFmpeg versions.
 
-The viewer accepts version 0.1.0 JSON up to 5 MB and 1,000 files. Treat imported verdicts as supplied data. Re-run the scanner to verify a claim. No user video is uploaded or embedded in reports.
+The viewer accepts both 0.1.0 and 0.2.0 JSON up to 5 MB and 1,000 files. Treat imported verdicts as supplied data. Re-run the scanner to verify a claim. No user video is uploaded or embedded in reports.
+
+## Audio metrics
+
+The second FFmpeg output streams float PCM into the analyzer. Every channel has an RMS value in dBFS, a count of suspected clipping runs and a first occurrence in seconds from decoded audio start. This sample clock ignores stream offsets and timestamp gaps. Runs require at least three adjacent samples of the same sign with absolute amplitude at least 0.9999. Isolated transients do not qualify. Lossy encoding can hide clipped peaks and undistorted plateaus can trigger review.
+
+For two channels, left_minus_right_db is the signed difference of channel RMS levels rounded to 0.001 dB. The stereo_imbalance flag applies above the absolute --imbalance-db limit (default 6) or if exactly one channel is silent. Both silent sides yield no imbalance. Silence has null RMS. A mono or multichannel program has no stereo decision.
+
+The FFmpeg ebur128 summary supplies integrated_lufs and true_peak_dbtp. Nonfinite readings and the −70 LUFS gate floor are reported as null for unavailable loudness. The integrated value is program-wide and brief signals can be gated out. These measurements are informational. clip_risk is independent of true peak. Files without audio have null audio_metrics. Old reports can omit the field.

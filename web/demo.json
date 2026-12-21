@@ -1,18 +1,33 @@
 {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "policy": {
     "black_s": 0.5,
     "freeze_s": 0.75,
     "silence_s": 0.5,
     "quiet_db": -50,
     "freeze_db": -60,
-    "max_start_gap_ms": 80
+    "max_start_gap_ms": 80,
+    "imbalance_db": 6
   },
   "files": [
     {
       "name": "ribbon.mp4",
       "duration": 8.0,
       "start_gap_ms": 0.0,
+      "audio_metrics": {
+        "rms_dbfs": [
+          -21.962
+        ],
+        "left_minus_right_db": null,
+        "clip_runs": [
+          0
+        ],
+        "first_clip_s": [
+          null
+        ],
+        "integrated_lufs": -22.0,
+        "true_peak_dbtp": -15.1
+      },
       "bit_rate": "408650",
       "video": {
         "codec_name": "h264",
@@ -46,9 +61,58 @@
       "status": "review"
     },
     {
+      "name": "stereo-check.wav",
+      "duration": 2.0,
+      "start_gap_ms": null,
+      "audio_metrics": {
+        "rms_dbfs": [
+          -11.728,
+          -23.777
+        ],
+        "left_minus_right_db": 12.049,
+        "clip_runs": [
+          1,
+          0
+        ],
+        "first_clip_s": [
+          1.0,
+          null
+        ],
+        "integrated_lufs": -11.5,
+        "true_peak_dbtp": 1.1
+      },
+      "bit_rate": "1536176",
+      "video": null,
+      "audio": {
+        "codec_name": "pcm_s16le",
+        "channels": 2,
+        "sample_rate": "48000"
+      },
+      "flags": [
+        "clip_risk",
+        "stereo_imbalance"
+      ],
+      "events": [],
+      "status": "review"
+    },
+    {
       "name": "control.mkv",
       "duration": 6.0,
       "start_gap_ms": 0.0,
+      "audio_metrics": {
+        "rms_dbfs": [
+          -21.074
+        ],
+        "left_minus_right_db": null,
+        "clip_runs": [
+          0
+        ],
+        "first_clip_s": [
+          null
+        ],
+        "integrated_lufs": -21.8,
+        "true_peak_dbtp": -18.1
+      },
       "bit_rate": "3079373",
       "video": {
         "codec_name": "ffv1",
@@ -69,6 +133,20 @@
       "name": "dropouts.mkv",
       "duration": 6.0,
       "start_gap_ms": 0.0,
+      "audio_metrics": {
+        "rms_dbfs": [
+          -22.317
+        ],
+        "left_minus_right_db": null,
+        "clip_runs": [
+          0
+        ],
+        "first_clip_s": [
+          null
+        ],
+        "integrated_lufs": -22.1,
+        "true_peak_dbtp": -18.1
+      },
       "bit_rate": "2706964",
       "video": {
         "codec_name": "ffv1",
@@ -100,6 +178,20 @@
       "name": "hold.mkv",
       "duration": 6.0,
       "start_gap_ms": 0.0,
+      "audio_metrics": {
+        "rms_dbfs": [
+          -21.074
+        ],
+        "left_minus_right_db": null,
+        "clip_runs": [
+          0
+        ],
+        "first_clip_s": [
+          null
+        ],
+        "integrated_lufs": -21.8,
+        "true_peak_dbtp": -18.1
+      },
       "bit_rate": "3059744",
       "video": {
         "codec_name": "ffv1",
@@ -126,6 +218,7 @@
       "name": "muted.mkv",
       "duration": 6.0,
       "start_gap_ms": null,
+      "audio_metrics": null,
       "bit_rate": "2308500",
       "video": {
         "codec_name": "ffv1",

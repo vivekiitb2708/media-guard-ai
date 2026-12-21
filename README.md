@@ -4,7 +4,7 @@
 ![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-164562)
 ![Processing](https://img.shields.io/badge/FFmpeg-local-087460)
 
-**Find black frames, freezes and silence in a batch of media exports.** Run the Python scanner locally, then open its JSON in a browser to see which files need review and where to look.
+**Find blur, noise, block edges, repeated frames and audio faults in a batch of media exports.** Run the Python scanner locally, then open its JSON in a browser to see which files need review and where to look.
 
 **[Launch the interactive demo ↗](https://vivekiitb2708.github.io/media-guard-ai/)** · [Sample PDF](docs/sample-review.pdf) · [JSON](web/demo.json) · [Evaluation tasks](docs/evaluation.md) · [Implementation](mediaguard.py)
 
@@ -14,7 +14,7 @@
 
 1. Open **ribbon.mp4** in the [demo](https://vivekiitb2708.github.io/media-guard-ai/).
 2. Select **Black frames**, **Silence** or **Frozen video** to jump to the measured interval. Unmute to hear the tone.
-3. Select **Pass** to isolate the clean control. Choose **All** to return to the six-file queue.
+3. Select **Pass** to isolate the clean control. Choose **All** to return to the seven-file queue.
 
 | Injected fault | Measured interval | What a reviewer should check |
 | --- | --- | --- |
@@ -22,7 +22,18 @@
 | Muted tone | 4.01–5.50 s | Did the source have the same pause? |
 | Held frame | 6.40–8.00 s | Was the last shot supposed to move? |
 
-These measurements come from [the included MP4](web/ribbon.mp4). Five synthetic files trigger review and one passes. The video player is available for the ribbon example. The other cases demonstrate report inspection.
+These measurements come from [the included MP4](web/ribbon.mp4). Six synthetic files trigger review and one passes. The video player is available for the ribbon example. The other cases demonstrate report inspection.
+
+## Video inspection · 0.3.0
+
+Choose **visual-check.mkv** in the [dashboard](https://vivekiitb2708.github.io/media-guard-ai/?v=030). Switch between the blur, noise and block edge examples to see the same target under each condition.
+
+| Clean | Blur | Noise | Block edges |
+| --- | --- | --- | --- |
+| ![Control](web/frame-0.png) | ![Blur](web/frame-24.png) | ![Noise](web/frame-48.png) | ![Grid](web/frame-72.png) |
+| Frame 0 | Frame 24 | Frame 48 | Frame 72 |
+
+A final hold starts at frame 96 with the first identical successor at 97. The test contains 23 repeats. The [evaluation guide](docs/evaluation.md) explains how to reproduce it. For a real export, check flagged frames against the source. Film grain, soft backgrounds and intentional holds can all produce alerts.
 
 ## Audio quality review · 0.2.0
 
@@ -34,11 +45,12 @@ Select **stereo-check.wav** in the [dashboard](https://vivekiitb2708.github.io/m
 
 ## Run locally
 
-Install Python 3.10+ and put both FFmpeg and ffprobe on your PATH. The scanner uses the Python standard library. No API key, model download or Python package installation is needed.
+Use Python 3.10+ with FFmpeg 6+ and ffprobe on your PATH. Install the package to get NumPy and the mediaguard command. No service account or API key is needed.
 
 ```sh
 git clone https://github.com/vivekiitb2708/media-guard-ai.git
 cd media-guard-ai
+python -m pip install .
 ffmpeg -version
 ffprobe -version
 python mediaguard.py web/ribbon.mp4 -o review.json
@@ -67,12 +79,14 @@ python delivery.py review.json review.pdf --title "Episode 04 / Export review"
 
 ```sh
 python samples.py
+python video_fixture.py
+python mediaguard.py samples/visual-check.mkv --min-width 1280 --min-height 720 --max-kbps 1500 -o visual.json
 python mediaguard.py samples/stereo-check.wav --imbalance-db 6 -o stereo.json
 python mediaguard.py samples/control.mkv samples/dropouts.mkv samples/hold.mkv samples/muted.mkv -o batch.json
 python mediaguard.py samples/dropouts.mkv --silence-s 2 --black-s 2 --freeze-s 2
 ```
 
-The final command relaxes the duration thresholds and the same input passes. Choose thresholds for the delivery specification. Existing output files are protected. Omit `-o` for JSON on stdout. Optionally run `python -m pip install .` to install the `mediaguard` command.
+The visual example sets illustrative limits on stored dimensions and average total bitrate. Defaults leave those limits off. The final command relaxes the duration thresholds and the same input passes. Choose thresholds for the delivery specification. Existing output files are protected. Omit `-o` for JSON on stdout.
 
 | Exit | Meaning |
 | --- | --- |
@@ -89,6 +103,8 @@ flowchart TD
   A["Local media"] --> B["ffprobe stream selection"]
   B --> C["FFmpeg video and audio filters"]
   B --> D["Stream timing checks"]
+  B --> V["NumPy video checks"]
+  V --> F
   C --> E["Merge overlapping findings"]
   E --> F["JSON report"]
   D --> F
@@ -105,7 +121,7 @@ python -m unittest discover -s tests -v
 node --check web/app.js
 ```
 
-[24 tests](tests/) exercise real FFmpeg decoding, timestamp offsets, malformed inputs, threshold changes and the bundled sample. Node is only needed for the JavaScript syntax check. [GitHub Actions](.github/workflows/tests.yml) runs both checks.
+[33 tests](tests/) exercise real FFmpeg decoding, timestamp offsets, malformed inputs, threshold changes and the bundled sample. Node is only needed for the JavaScript syntax check. [GitHub Actions](.github/workflows/tests.yml) runs both checks.
 
 To regenerate the optional artwork and demo dataset, run `python samples.py` in a fresh checkout, install `requirements-demo.txt` and run `python make_demo.py`. This overwrites the demo files and requires libx264 and AAC encoding. Codec versions can change the precise timing and bitrate.
 
@@ -114,6 +130,8 @@ To regenerate the optional artwork and demo dataset, run `python samples.py` in 
 | Path | Purpose |
 | --- | --- |
 | [mediaguard.py](mediaguard.py) | Scanner, event parser and batch command |
+| [mg_video.py](mg_video.py) | Native luma measurements and delivery constraints |
+| [video_fixture.py](video_fixture.py) | Reproducible 120-frame diagnostic reel |
 | [mg_audio.py](mg_audio.py) | Streaming PCM checks and EBU R128 summary parsing |
 | [samples.py](samples.py) | Five generated control and fault clips |
 | [make_demo.py](make_demo.py) | Procedural ribbon animation and report builder |

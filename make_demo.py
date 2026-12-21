@@ -6,6 +6,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from mediaguard import batch
+import video_fixture
 import json
 
 
@@ -40,7 +41,20 @@ def main():
         proc.stdin.close()
         if proc.wait():
             raise RuntimeError("Video encoding failed")
-    report = batch([target, Path("samples/stereo-check.wav"), *sorted(Path("samples").glob("*.mkv"))])
+    reports()
+
+
+def reports():
+    visual = Path("samples/visual-check.mkv")
+    if not visual.exists():
+        video_fixture.build(visual)
+    for n in (0, 24, 48, 72):
+        Image.fromarray(video_fixture.frame(n)).save(f"web/frame-{n}.png")
+    paths = [Path("web/ribbon.mp4"), visual, Path("samples/stereo-check.wav")]
+    paths += [Path(f"samples/{name}.mkv") for name in ("control", "dropouts", "hold", "muted")]
+    report = batch(paths)
+    if any(f["status"] == "error" for f in report["files"]):
+        raise RuntimeError("Could not regenerate all demo cases")
     Path("web/demo.json").write_text(json.dumps(report, indent=2)+"\n")
 
 

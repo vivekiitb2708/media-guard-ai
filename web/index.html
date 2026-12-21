@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MediaGuard AI · Media quality review</title>
 <meta name="description" content="Inspect FFmpeg quality reports, review flagged intervals and play a synthetic test clip.">
-<link rel="stylesheet" href="style.css?v=020">
-<script src="app.js?v=020" defer></script>
+<link rel="stylesheet" href="style.css?v=030">
+<script src="app.js?v=030" defer></script>
 </head>
 <body>
 <header><div class="wrap flex">
@@ -23,6 +23,13 @@
 <div class="flex"><h2 id="name">Preview</h2><span id="status"></span></div>
 <video id="player" preload="metadata" controls playsinline muted poster="poster.jpg" aria-label="Synthetic moving ribbons with a test tone, blackout, silence and a final freeze"></video>
 <div id="placeholder" hidden>Report only · No preview attached</div>
+<section id="compare" hidden>
+<div class="flex"><h3>Compare frames</h3><span id="position"></span></div>
+<div id="modes"><button data-frame="24">Blur</button><button data-frame="48">Noise</button><button data-frame="72">Block edges</button></div>
+<div class="pair"><figure><img src="frame-0.png" alt="Clean reference of circles and narrow vertical lines"><figcaption>Control · frame 0</figcaption></figure>
+<figure><img id="fault" alt="Selected fault"><figcaption id="faultName"></figcaption></figure></div>
+<p id="explain"></p></section>
+<section id="picture" hidden></section>
 <section id="levels" hidden></section><p id="metadata"></p>
 <div id="tracks"></div>
 <div class="flex ticks"><span>0 s</span><span id="end"></span></div>
@@ -32,11 +39,12 @@
 </div>
 <div class="notes"><p id="hint">Select a finding to seek in the sample. Unmute to hear the test tone.</p><p>Local reports stay in this browser tab.</p></div>
 <details id="method"><summary>How to scan your own media</summary>
-<p>Install Python 3.10+ and FFmpeg with ffprobe. Download the <a href="https://github.com/vivekiitb2708/media-guard-ai">source</a>, then run this from the project folder.</p>
-<pre>python mediaguard.py "my-video.mp4" -o review.json</pre>
+<p>Install Python 3.10+ and FFmpeg 6+ with ffprobe. Download the <a href="https://github.com/vivekiitb2708/media-guard-ai">source</a>, then run this from the project folder.</p>
+<pre>python -m pip install .
+python mediaguard.py "my-video.mp4" -o review.json</pre>
 <p>Choose Open report above and select the JSON. The Python scanner processes your file locally. This viewer reads saved results and only includes video for the ribbon demo.</p>
 </details>
 <details><summary>Detection rules and limits</summary><p id="rules"></p>
-<p>Intentional pauses and static scenes can trigger a review. The stream start difference is a timestamp check, not a measurement of lip sync. The scanner uses deterministic FFmpeg filters. No trained model runs here.</p></details>
-<footer class="flex"><span>MediaGuard AI · v0.2.0</span><a href="https://vivekiitb2708.github.io/">Vivek Kumar Verma ↗</a></footer>
+<p id="pictureRules"></p><p>Intentional pauses and static scenes can trigger a review. The stream start difference is a timestamp check, not a measurement of lip sync. The scanner uses deterministic FFmpeg filters. No trained model runs here.</p></details>
+<footer class="flex"><span>MediaGuard AI · v0.3.0</span><a href="https://vivekiitb2708.github.io/">Vivek Kumar Verma ↗</a></footer>
 </main></body></html>

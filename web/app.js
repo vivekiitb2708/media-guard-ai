@@ -8,6 +8,9 @@ const node = (tag, text, css) => {
   return item;
 };
 const labels = {
+  blur: 'Possible blur', noise: 'High noise estimate', blocking: 'Block edges',
+  duplicates: 'Repeated grayscale frames', resolution: 'Below minimum resolution',
+  bitrate: 'Outside bitrate range', unknown_bitrate: 'Bitrate unavailable',
   clip_risk: 'Possible clipping', stereo_imbalance: 'Stereo imbalance',
   black: 'Black frames', silence: 'Silence', freeze: 'Frozen video',
   missing_audio: 'No audio stream', unknown_start: 'Timing unavailable',
@@ -62,20 +65,68 @@ function drawAudio(m) {
     (m.left_minus_right_db === null ? '' : ' · Left − right ' + fmt(m.left_minus_right_db,'dB'))));
 }
 
+const pictureKeys = ['blur', 'noise', 'blocking'];
+function validPicture(m) {
+  const count = n => Number.isSafeInteger(n) && n >= 0;
+  return m == null || ([m.frames,m.usable,m.sampled,m.repeats,m.longest_run].every(count) &&
+    pictureKeys.every(k => count(m.hits?.[k]) &&
+      (m.worst?.[k] === null || Number.isFinite(m.worst?.[k]))) &&
+    [...pictureKeys,'duplicates'].every(k => m.first_frame?.[k] === null || count(m.first_frame?.[k])));
+}
+
+const modes = {
+  24: ['Blur','Inspect the edges of the rings and the narrow bars. The synthetic blur removes most of the fine lines.'],
+  48: ['Noise','Inspect the smooth background. The test adds random changes to the brightness of individual pixels.'],
+  72: ['Block edges','Look for the square grid in the background. The test varies brightness by 8 × 8 tile to simulate block artifacts.']
+};
+
+function chooseFrame(n) {
+  for (const button of byId('modes').children) selected(button, button.dataset.frame === String(n));
+  byId('fault').src = 'frame-' + n + '.png';
+  byId('fault').alt = modes[n][0] + ' on the reference pattern';
+  put('faultName',modes[n][0] + ' · frame ' + n);
+  put('explain',modes[n][1]);
+  put('position', (n/12).toFixed(2) + ' s / 10 s');
+}
+for (const button of byId('modes').children) button.onclick = () => chooseFrame(button.dataset.frame);
+
+function drawPicture(f) {
+  const box = byId('picture');
+  const m = f?.video_metrics;
+  box.replaceChildren();
+  box.hidden = !m;
+  const compare = demo && f?.name === 'visual-check.mkv';
+  byId('compare').hidden = !compare;
+  if (compare) chooseFrame(24);
+  if (!m) return;
+  box.append(node('h3','Video analysis'));
+  box.append(node('small',m.usable + ' of ' + m.sampled + ' samples scored · ' + m.frames + ' frames'));
+  const names = ['Sharpness · min','Noise · max','Grid step · max'];
+  const grid = node('div',null,'stats');
+  pictureKeys.forEach((k,i) => {
+    const stat = node('div');
+    stat.append(node('small', names[i]),node('strong',m.worst[k] === null ? '—' : m.worst[k].toFixed(2)),
+      node('small',m.hits[k] + ' flagged'));
+    grid.append(stat);
+  });
+  box.append(grid,node('small',m.repeats + ' repeated frames · Longest run ' + m.longest_run));
+  if (m.usable < 2) box.append(node('p','Too few usable samples for spatial warnings.'));
+}
+
 function valid(data) {
   const positive = x => Number.isFinite(x) && x > 0;
-  return ['0.1.0','0.2.0'].includes(data?.version) &&
+  return ['0.1.0','0.2.0','0.3.0'].includes(data?.version) &&
     ['black_s','freeze_s','silence_s','max_start_gap_ms'].every(k => positive(data.policy?.[k])) &&
     Array.isArray(data.files) && data.files.length && data.files.length <= 1000 &&
     data.files.every(f => typeof f?.name === 'string' && ['pass','review','error'].includes(f.status) &&
-      validLevels(f.audio_metrics) &&
+      validLevels(f.audio_metrics) && validPicture(f.video_metrics) &&
       Array.isArray(f.flags) && f.flags.every(k => Object.hasOwn(labels,k)) &&
       Array.isArray(f.events) && f.events.every(e => ['black','silence','freeze'].includes(e.kind) &&
         Number.isFinite(e.start) && (e.end === null || Number.isFinite(e.end) && e.end > e.start)));
 }
 
 function load(data, isDemo) {
-  if (!valid(data)) throw new Error('Choose a MediaGuard 0.1.0 or 0.2.0 report with 1–1,000 files.');
+  if (!valid(data)) throw new Error('Choose a MediaGuard 0.1.0 to 0.3.0 report with 1–1,000 files.');
   report = data;
   demo = isDemo;
   filter = 'all';
@@ -88,6 +139,12 @@ function load(data, isDemo) {
   put('summary', data.files.length + ' files  ·  ' + count('review') + ' for review  ·  ' +
     count('pass') + ' passed  ·  ' + count('error') + ' errors');
   const p = data.policy;
+  put('pictureRules', p.repeat_run ? 'Two samples trigger review for sharpness below ' +
+    p.blur_floor + ', noise above ' + p.noise_limit + ' or grid step above ' + p.block_limit +
+    '. Repeated grayscale frames trigger review after ' + p.repeat_run +
+    ' repeats. Spatial results are estimates from the center of every 12th frame. Minimum width ' +
+    (p.min_width || 'off') + ', minimum height ' + (p.min_height || 'off') +
+    ', minimum total kb/s ' + (p.min_kbps || 'off') + ', maximum total kb/s ' + (p.max_kbps || 'off') + '.' : '');
   put('rules', 'Black frames ≥ ' + p.black_s + ' s · Freeze ≥ ' + p.freeze_s +
     ' s at ' + p.freeze_db + ' dB · Silence ≥ ' + p.silence_s + ' s at ' +
     p.quiet_db + ' dB · Stream start gap > ' + p.max_start_gap_ms + ' ms.' +
@@ -120,6 +177,7 @@ function draw() {
 function inspect(f) {
   video.pause();
   drawAudio(f?.audio_metrics);
+  drawPicture(f);
   const preview = demo && f?.name === 'ribbon.mp4';
   video.hidden = !preview;
   if (preview) {
@@ -129,7 +187,7 @@ function inspect(f) {
     video.removeAttribute('src');
     video.load();
   }
-  byId('placeholder').hidden = preview || Boolean(f?.audio_metrics);
+  byId('placeholder').hidden = preview || Boolean(f?.audio_metrics || f?.video_metrics);
   put('placeholder', f ? 'Report only · No preview attached' : 'No matching files');
   put('hint', preview ? 'Select a finding to seek. Unmute for the test tone.' :
     'Playback is available for the ribbon demo only.');
@@ -151,7 +209,14 @@ function inspect(f) {
     byId('details').append(node('dt',key),node('dd',value ?? '—'));
   }
   const issues = byId('issues');
-  for (const flag of f.flags) issues.append(node('div',labels[flag],'event'));
+  for (const flag of f.flags) {
+    const number = f.video_metrics?.first_frame?.[flag];
+    const jump = !byId('compare').hidden && pictureKeys.includes(flag);
+    const item = node(jump ? 'button' : 'div',labels[flag],jump ? 'event compareLink' : 'event');
+    if (Number.isInteger(number)) item.append(node('small','First hit · frame ' + number));
+    if (jump) item.onclick = () => chooseFrame(number);
+    issues.append(item);
+  }
   for (const kind of ['black','silence','freeze']) {
     if (!f.duration) break;
     const line = node('div', null, 'track');
@@ -193,7 +258,7 @@ byId('upload').onchange = async event => {
   event.target.value = '';
   if (file.size > 5_000_000) return warn('Choose a report smaller than 5 MB.');
   try { load(JSON.parse(await file.text()),false); }
-  catch { warn('Invalid report. Use JSON from MediaGuard 0.1.0 or 0.2.0 with 1–1,000 files.'); }
+  catch { warn('Invalid report. Use JSON from MediaGuard 0.1.0 to 0.3.0 with 1–1,000 files.'); }
 };
 byId('export').onclick = () => {
   const link = node('a');
@@ -203,7 +268,7 @@ byId('export').onclick = () => {
   setTimeout(() => URL.revokeObjectURL(link.href),1000);
 };
 async function loadDemo() {
-  try { load(await (await fetch('demo.json?v=020')).json(),true); }
+  try { load(await (await fetch('demo.json?v=030')).json(),true); }
   catch { warn('Could not load the demo. Serve the web directory over HTTP or open a local JSON report.'); }
 }
 byId('reset').onclick = loadDemo;

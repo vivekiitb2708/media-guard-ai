@@ -1,6 +1,7 @@
 """Local quality checks for finite media files. Python 3.10+ and FFmpeg."""
 import argparse
 import mg_audio
+import mg_video
 import json
 import math
 import re
@@ -8,9 +9,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 NUMBER = r"(-?[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?\d+)?)"
-POLICY = {"black_s": 0.5, "freeze_s": 0.75, "silence_s": 0.5,
+POLICY = {**mg_video.DEFAULTS, "black_s": 0.5, "freeze_s": 0.75, "silence_s": 0.5,
           "quiet_db": -50, "freeze_db": -60, "max_start_gap_ms": 80, "imbalance_db": 6}
 
 
@@ -72,6 +73,7 @@ def scan(path, policy=None):
     for key in ("black_s", "freeze_s", "silence_s", "max_start_gap_ms", "imbalance_db"):
         if not math.isfinite(p[key]) or p[key] <= 0:
             raise ValueError("Durations and timing limit must be positive and finite")
+    mg_video.validate(p)
     source = ["-protocol_whitelist", "file", "-i", str(path)]
     meta = json.loads(execute(["ffprobe", "-v", "error", "-show_streams",
                                "-show_format", "-of", "json", *source]).stdout)
@@ -111,9 +113,14 @@ def scan(path, policy=None):
         log = execute(cmd).stderr
     if "Output file is empty" in log or "nothing was encoded" in log:
         raise ValueError("No frames decoded")
+    visual = None
+    if video:
+        visual, detected = mg_video.decode(source, video, p)
+        flags.extend(detected)
+        flags.extend(mg_video.delivery_flags(video, meta["format"].get("bit_rate"), p))
     events = intervals(log, duration)
     return {"name": path.name, "duration": duration, "start_gap_ms": gap,
-            "audio_metrics": metrics,
+            "video_metrics": visual, "audio_metrics": metrics,
             "bit_rate": meta["format"].get("bit_rate"),
             "video": {k: video.get(k) for k in ("codec_name", "width", "height",
                                                 "avg_frame_rate")} if video else None,
@@ -141,10 +148,16 @@ def main(argv=None):
     parser.add_argument("-o", "--output", type=Path, help="Create a new JSON report")
     for option in ("black_s", "freeze_s", "silence_s", "max_start_gap_ms", "imbalance_db"):
         parser.add_argument("--" + option.replace("_", "-"), type=float, default=POLICY[option])
+    for option, default in mg_video.DEFAULTS.items():
+        parser.add_argument("--" + option.replace("_", "-"), type=int, default=default)
     args = vars(parser.parse_args(argv))
     files, output = args.pop("files"), args.pop("output")
-    if any(not math.isfinite(v) or v <= 0 for v in args.values()):
+    if any(not math.isfinite(v) or v <= 0 for k,v in args.items() if k not in mg_video.DEFAULTS):
         parser.error("Use finite positive thresholds")
+    try:
+        mg_video.validate(args)
+    except ValueError as exc:
+        parser.error(str(exc))
     report = batch(files, args)
     data = json.dumps(report, indent=2, allow_nan=False) + "\n"
     if output:

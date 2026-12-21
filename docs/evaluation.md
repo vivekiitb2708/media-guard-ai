@@ -2,10 +2,11 @@
 
 Use these tasks to test a proposed media pipeline. Give the candidate the inputs and configuration. Keep expected outcomes separate until outputs are captured. Run in a clean checkout with Python and FFmpeg versions recorded.
 
-Generate inputs with `python samples.py`. Run the candidate first, then use `python mediaguard.py FILE` as a reference. Review the command, JSON, exit status and an explanation for every mismatch.
+Generate inputs with `python samples.py` and `python video_fixture.py`. Run the candidate first, then use `python mediaguard.py FILE` as a reference. Review the command, JSON, exit status and an explanation for every mismatch.
 
 | Input | Required outcome under default policy |
 | --- | --- |
+| samples/visual-check.mkv | First spatial hits at frames 24, 48 and 72, first repeated frame 97 and 23 repeats total |
 | samples/stereo-check.wav | One suspected left-channel clip at 1 s and a +12.05 dB channel difference within 0.05 dB |
 | samples/control.mkv | Pass without alerts |
 | samples/dropouts.mkv | Black from 1–2 s and silence near 3–4.5 s. Avoid double-counting the blackout as frozen video |
@@ -23,3 +24,9 @@ Generate inputs with `python samples.py`. Run the candidate first, then use `pyt
 ## Record a result
 
 For every case record the input generator, versions, threshold policy, expected and actual intervals, signed start error, status and exit code. Mark a case correct only when the event kinds, interval tolerances, status and exit code agree. Separately grade whether the explanation mentions a plausible false positive. Report individual failures alongside any aggregate count. These fixtures do not estimate performance on real customer footage.
+
+## Visual calibration
+
+At 12 fps, five two-second stages use the same geometric target. The first stage is a control. The next three introduce spatial smoothing, seeded Gaussian noise and synthetic 8 × 8 brightness offsets. The last stage holds a single frame. The spatial faults are injected directly before lossless encoding. This demonstrates detection of grid patterns and does not measure codec accuracy.
+
+To check the delivery rules independently, scan the clean control with `--min-width 480 --min-height 270`, then change the minimum height to 271. Only the second run should flag resolution. Use the integer bitrate boundary fixtures in tests/test_video.py.

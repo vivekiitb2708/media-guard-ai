@@ -71,3 +71,18 @@ footer{margin:26px 0 45px}
 .meter>div span{display:block;height:10px;background:#087460}
 .meter>span:last-child{text-align:right}
 @media(max-width:520px){.stats{grid-template-columns:1fr}.stats>div{display:flex;justify-content:space-between;align-items:center}#levels{padding:10px}}
+#picture{margin:14px 0;padding:14px 16px;border:1px solid #dce4ea;border-radius:10px}
+#picture small{display:block}
+#picture p,#explain{font-size:13px}
+#compare{margin:16px 0;padding:16px;background:#102637;border-radius:10px;color:#fff}
+#compare h3{color:#74ebc5}
+#position,#compare figcaption{font:12px monospace;color:#bfd1db}
+#modes{display:flex;gap:6px;margin:14px 0}
+#modes button{padding:7px 11px;font-size:13px;background:#203e52;color:#fff;border:1px solid #456271}
+#modes button[aria-pressed=true]{background:#78edc4;color:#102637}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pair figure{margin:0}
+.pair img{width:100%;height:auto;border-radius:5px}
+#explain{margin:12px 0 0;color:#d6e4eb}
+button.compareLink:after{content:"View ↗"}
+@media(max-width:550px){.pair{grid-template-columns:1fr}#modes button{padding:7px;font-size:12px}#compare .flex{flex-wrap:wrap}}

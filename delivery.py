@@ -1,10 +1,17 @@
-"""Export an editor-facing PDF from a MediaGuard 0.1.0 or 0.2.0 scan."""
+"""Export an editor-facing PDF from a MediaGuard 0.1.0 to 0.3.0 scan."""
 import argparse
 import json
 from html import escape
 from pathlib import Path
 
 ACTIONS = {
+    "blur": ("Low detail", "Compare focus and motion blur with the source."),
+    "noise": ("High noise", "Check fine texture and grain before denoising."),
+    "blocking": ("Block edges", "Check for an 8-pixel grid in the encoded image."),
+    "duplicates": ("Repeated luma", "Check frame cadence and intentional holds."),
+    "resolution": ("Low resolution", "Check stored dimensions against delivery limits."),
+    "bitrate": ("Bitrate range", "Check total average bitrate against the brief."),
+    "unknown_bitrate": ("No bitrate", "Inspect the container before delivery."),
     "clip_risk": ("Possible clipping", "Check the waveform and listen for distortion."),
     "stereo_imbalance": ("Stereo imbalance", "Compare channel levels with the intended pan."),
     "black": ("Black frames", "Check for an intended fade or a missing shot."),
@@ -28,6 +35,9 @@ def stamp(value):
 def findings(row):
     for flag in row["flags"]:
         location = f"{row['start_gap_ms']:+g} ms" if flag == "start_gap" else "Whole file"
+        frame = (row.get("video_metrics") or {}).get("first_frame", {}).get(flag)
+        if frame is not None:
+            location = f"Frame {frame}"
         if flag == "clip_risk":
             t, ch = min((t, i+1) for i,t in enumerate(row["audio_metrics"]["first_clip_s"])
                         if t is not None)
@@ -40,11 +50,11 @@ def findings(row):
 def generate(data, title, output):
     from reportlab.lib import colors
     from reportlab.lib.styles import ParagraphStyle
-    from reportlab.platypus import SimpleDocTemplate, Paragraph, Table, TableStyle, Spacer
+    from reportlab.platypus import KeepTogether, SimpleDocTemplate, Paragraph, Table, TableStyle, Spacer
     from reportlab.lib.pagesizes import A4
 
-    if data["version"] not in ("0.1.0", "0.2.0") or not data["files"]:
-        raise ValueError("Expected a nonempty 0.1.0 or 0.2.0 scan")
+    if data["version"] not in ("0.1.0", "0.2.0", "0.3.0") or not data["files"]:
+        raise ValueError("Expected a nonempty 0.1.0 to 0.3.0 scan")
     doc = SimpleDocTemplate(output, pagesize=A4, leftMargin=40, rightMargin=40,
                             topMargin=45, bottomMargin=54, title=title)
     navy, teal = "#112B40", "#006B5E"
@@ -73,6 +83,13 @@ def generate(data, title, output):
             items.append([p(location, 9), p(kind, 9, True), p(action, 9)])
         if len(items) == 1:
             items.append([p("Whole file", 9), p("No flags", 9), p("Continue with the editorial review.", 9)])
+        v = row.get("video_metrics")
+        if v:
+            size = row["video"]
+            rate = row.get("bit_rate")
+            rate_text = f"{int(rate)/1000:.1f} kb/s" if rate and rate != "N/A" else "Unknown bitrate"
+            items.append([p(f"{size['width']} x {size['height']}", 9), p(rate_text, 9),
+                          p(f"{v['usable']}/{v['sampled']} samples scored / {v['repeats']} repeats", 9)])
         m = row.get("audio_metrics")
         if m:
             def value(key, unit):
@@ -87,13 +104,20 @@ def generate(data, title, output):
             ("ROWBACKGROUNDS",(0,1),(-1,-1),[colors.HexColor("#EDF5F5"),colors.HexColor("#F6F9FB")]),
             ("VALIGN",(0,0),(-1,-1),"MIDDLE"), ("TOPPADDING",(0,0),(-1,-1),5),
             ("BOTTOMPADDING",(0,0),(-1,-1),5)]))
-        body.extend([table, Spacer(1, 10)])
+        body.append(KeepTogether([table, Spacer(1, 10)]))
     q = data["policy"]
     body.extend([p("Detection settings", 10, True, teal),
                  p(f"Black frames from {q['black_s']} s, freeze from {q['freeze_s']} s, silence from {q['silence_s']} s. "
                    f"Check missing audio and start gaps above {q['max_start_gap_ms']} ms. Stream timing alone cannot verify lip sync.", 9)])
     if "imbalance_db" in q:
         body.append(p(f"Stereo review above {q['imbalance_db']} dB or one silent side. Clipping times are relative to audio start. Confirm suspected clipping manually.", 9))
+    if "repeat_run" in q:
+        bounds = [f"{label} {q[k]}" for k, label in (("min_width", "min width"), ("min_height", "min height"),
+                  ("min_kbps", "min kb/s"), ("max_kbps", "max kb/s")) if q[k]]
+        limits = "Delivery limits: " + ", ".join(bounds) if bounds else "No resolution or bitrate limits set"
+        body.append(p(f"Frame numbers start at zero. Two sampled hits trigger review for sharpness below {q['blur_floor']}, noise above {q['noise_limit']} or grid edges above {q['block_limit']}. "
+                      f"Review after {q['repeat_run']} consecutive repeated grayscale frames. "
+                      f"{limits}.", 9))
     doc.build(body, onFirstPage=footer, onLaterPages=footer)
 
 

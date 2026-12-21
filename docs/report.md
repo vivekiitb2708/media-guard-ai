@@ -1,4 +1,4 @@
-# Report contract · 0.2.0
+# Report contract · 0.3.0
 
 A JSON object contains a version, the policy applied to the batch and an ordered files array. See [demo.json](../web/demo.json) for a complete example.
 
@@ -26,7 +26,7 @@ Use trusted, finite local media. Only the first video stream excluding cover art
 
 A title card can be static, a fade can be black and a pause can be silent. Compare against the source before rejecting an export. A matching stream start does not prove synchronized content. Drift needs repeated shared markers or a separate content-based method. The parser consumes FFmpeg log messages, so rerun tests when changing FFmpeg versions.
 
-The viewer accepts both 0.1.0 and 0.2.0 JSON up to 5 MB and 1,000 files. Treat imported verdicts as supplied data. Re-run the scanner to verify a claim. No user video is uploaded or embedded in reports.
+The viewer accepts 0.1.0, 0.2.0 and 0.3.0 JSON up to 5 MB and 1,000 files. Treat imported verdicts as supplied data. Re-run the scanner to verify a claim. No user video is uploaded or embedded in reports.
 
 ## Audio metrics
 
@@ -35,3 +35,20 @@ The second FFmpeg output streams float PCM into the analyzer. Every channel has 
 For two channels, left_minus_right_db is the signed difference of channel RMS levels rounded to 0.001 dB. The stereo_imbalance flag applies above the absolute --imbalance-db limit (default 6) or if exactly one channel is silent. Both silent sides yield no imbalance. Silence has null RMS. A mono or multichannel program has no stereo decision.
 
 The FFmpeg ebur128 summary supplies integrated_lufs and true_peak_dbtp. Nonfinite readings and the −70 LUFS gate floor are reported as null for unavailable loudness. The integrated value is program-wide and brief signals can be gated out. These measurements are informational. clip_risk is independent of true peak. Files without audio have null audio_metrics. Old reports can omit the field.
+
+## Video measurements
+
+A second decode streams native-size 8-bit grayscale frames in presentation order. Frame numbers are zero-based, with no frame rate conversion or rotation. The analyzer retains two frames plus temporary measurement arrays. Large or long clips may hit the 600 s timeout. Only fixed-size inputs up to 67,108,864 pixels per frame are supported.
+
+Every twelfth frame starting at zero is scored on a centered, grid-aligned region up to 640 × 360. Frames below 32 pixels on either side or with crop standard deviation below 8 are skipped. Each spatial warning needs two qualifying samples anywhere in the file. The first hit is the earliest qualifying sample, which can occur after defect onset. Inadequate sampling can miss short faults or defects outside the crop. A pass is limited to evaluated checks.
+
+| Flag | Measurement | Default |
+| --- | --- | --- |
+| blur | Variance of the four-neighbor Laplacian | Below --blur-floor 20 |
+| noise | Median absolute mixed first difference divided by 1.34898 | Above --noise-limit 12 |
+| blocking | Excess mean absolute neighbor step at 8-pixel boundaries, comparing medians against other positions and taking the weaker axis | Above --block-limit 6 |
+| duplicates | Adjacent byte-identical grayscale frames with maximum luma above 25 | At least --repeat-run 3 repeats |
+
+The noise estimate assumes independent Gaussian noise. Texture and grids can trigger false positives. Grid detection is a proxy for one kind of compression artifact. It cannot identify the codec or diagnose every artifact. Duplicates ignore chroma. They may overlap the separate FFmpeg freeze detector, which measures a near-static interval in seconds.
+
+Optional nonnegative integer limits are --min-width, --min-height, --min-kbps and --max-kbps. Zero disables a bound. Equality passes. Dimensions are stored pixels, and kb/s is the average for the whole container including audio and overhead, using 1,000 bits per kilobit. Missing bitrate when limits apply triggers a review. Audio-only inputs skip video checks.

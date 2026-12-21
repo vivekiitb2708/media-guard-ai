@@ -1,6 +1,14 @@
 {
-  "version": "0.2.0",
+  "version": "0.3.0",
   "policy": {
+    "min_width": 0,
+    "min_height": 0,
+    "min_kbps": 0,
+    "max_kbps": 0,
+    "blur_floor": 20,
+    "noise_limit": 12,
+    "block_limit": 6,
+    "repeat_run": 3,
     "black_s": 0.5,
     "freeze_s": 0.75,
     "silence_s": 0.5,
@@ -14,6 +22,30 @@
       "name": "ribbon.mp4",
       "duration": 8.0,
       "start_gap_ms": 0.0,
+      "video_metrics": {
+        "frames": 200,
+        "sampled": 17,
+        "usable": 15,
+        "stride": 12,
+        "hits": {
+          "blur": 0,
+          "noise": 0,
+          "blocking": 0
+        },
+        "first_frame": {
+          "blur": null,
+          "noise": null,
+          "blocking": null,
+          "duplicates": null
+        },
+        "repeats": 0,
+        "longest_run": 0,
+        "worst": {
+          "blur": 20287.947,
+          "noise": 0.741,
+          "blocking": 1.848
+        }
+      },
       "audio_metrics": {
         "rms_dbfs": [
           -21.962
@@ -61,9 +93,79 @@
       "status": "review"
     },
     {
+      "name": "visual-check.mkv",
+      "duration": 10.0,
+      "start_gap_ms": 0.0,
+      "video_metrics": {
+        "frames": 120,
+        "sampled": 10,
+        "usable": 10,
+        "stride": 12,
+        "hits": {
+          "blur": 2,
+          "noise": 2,
+          "blocking": 2
+        },
+        "first_frame": {
+          "blur": 24,
+          "noise": 48,
+          "blocking": 72,
+          "duplicates": 97
+        },
+        "repeats": 23,
+        "longest_run": 23,
+        "worst": {
+          "blur": 1.455,
+          "noise": 23.722,
+          "blocking": 16.484
+        }
+      },
+      "audio_metrics": {
+        "rms_dbfs": [
+          -21.074
+        ],
+        "left_minus_right_db": null,
+        "clip_runs": [
+          0
+        ],
+        "first_clip_s": [
+          null
+        ],
+        "integrated_lufs": -21.8,
+        "true_peak_dbtp": -18.1
+      },
+      "bit_rate": "2093363",
+      "video": {
+        "codec_name": "ffv1",
+        "width": 320,
+        "height": 192,
+        "avg_frame_rate": "12/1"
+      },
+      "audio": {
+        "codec_name": "pcm_s16le",
+        "channels": 1,
+        "sample_rate": "48000"
+      },
+      "flags": [
+        "blur",
+        "noise",
+        "blocking",
+        "duplicates"
+      ],
+      "events": [
+        {
+          "kind": "freeze",
+          "start": 8.0,
+          "end": 10.0
+        }
+      ],
+      "status": "review"
+    },
+    {
       "name": "stereo-check.wav",
       "duration": 2.0,
       "start_gap_ms": null,
+      "video_metrics": null,
       "audio_metrics": {
         "rms_dbfs": [
           -11.728,
@@ -99,6 +201,30 @@
       "name": "control.mkv",
       "duration": 6.0,
       "start_gap_ms": 0.0,
+      "video_metrics": {
+        "frames": 150,
+        "sampled": 13,
+        "usable": 13,
+        "stride": 12,
+        "hits": {
+          "blur": 0,
+          "noise": 0,
+          "blocking": 0
+        },
+        "first_frame": {
+          "blur": null,
+          "noise": null,
+          "blocking": null,
+          "duplicates": null
+        },
+        "repeats": 0,
+        "longest_run": 0,
+        "worst": {
+          "blur": 911.435,
+          "noise": 0.0,
+          "blocking": 0.667
+        }
+      },
       "audio_metrics": {
         "rms_dbfs": [
           -21.074
@@ -133,6 +259,30 @@
       "name": "dropouts.mkv",
       "duration": 6.0,
       "start_gap_ms": 0.0,
+      "video_metrics": {
+        "frames": 150,
+        "sampled": 13,
+        "usable": 11,
+        "stride": 12,
+        "hits": {
+          "blur": 0,
+          "noise": 0,
+          "blocking": 0
+        },
+        "first_frame": {
+          "blur": null,
+          "noise": null,
+          "blocking": null,
+          "duplicates": null
+        },
+        "repeats": 0,
+        "longest_run": 0,
+        "worst": {
+          "blur": 911.435,
+          "noise": 0.0,
+          "blocking": 0.667
+        }
+      },
       "audio_metrics": {
         "rms_dbfs": [
           -22.317
@@ -178,6 +328,30 @@
       "name": "hold.mkv",
       "duration": 6.0,
       "start_gap_ms": 0.0,
+      "video_metrics": {
+        "frames": 150,
+        "sampled": 13,
+        "usable": 13,
+        "stride": 12,
+        "hits": {
+          "blur": 0,
+          "noise": 0,
+          "blocking": 0
+        },
+        "first_frame": {
+          "blur": null,
+          "noise": null,
+          "blocking": null,
+          "duplicates": 100
+        },
+        "repeats": 50,
+        "longest_run": 50,
+        "worst": {
+          "blur": 911.435,
+          "noise": 0.0,
+          "blocking": 0.667
+        }
+      },
       "audio_metrics": {
         "rms_dbfs": [
           -21.074
@@ -204,7 +378,9 @@
         "channels": 1,
         "sample_rate": "48000"
       },
-      "flags": [],
+      "flags": [
+        "duplicates"
+      ],
       "events": [
         {
           "kind": "freeze",
@@ -218,6 +394,30 @@
       "name": "muted.mkv",
       "duration": 6.0,
       "start_gap_ms": null,
+      "video_metrics": {
+        "frames": 150,
+        "sampled": 13,
+        "usable": 13,
+        "stride": 12,
+        "hits": {
+          "blur": 0,
+          "noise": 0,
+          "blocking": 0
+        },
+        "first_frame": {
+          "blur": null,
+          "noise": null,
+          "blocking": null,
+          "duplicates": null
+        },
+        "repeats": 0,
+        "longest_run": 0,
+        "worst": {
+          "blur": 911.435,
+          "noise": 0.0,
+          "blocking": 0.667
+        }
+      },
       "audio_metrics": null,
       "bit_rate": "2308500",
       "video": {

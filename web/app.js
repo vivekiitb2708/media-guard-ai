@@ -203,7 +203,7 @@ byId('export').onclick = () => {
   setTimeout(() => URL.revokeObjectURL(link.href),1000);
 };
 async function loadDemo() {
-  try { load(await (await fetch('demo.json')).json(),true); }
+  try { load(await (await fetch('demo.json?v=020')).json(),true); }
   catch { warn('Could not load the demo. Serve the web directory over HTTP or open a local JSON report.'); }
 }
 byId('reset').onclick = loadDemo;

@@ -1,4 +1,5 @@
 """Run against a static web/ directory via Playwright and Chrome."""
+from base64 import b64encode
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -37,7 +38,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     page.locator("#mediaFiles").set_input_files([bad,wav,root/"web/ribbon.mp4"])
     page.wait_for_function("document.querySelector('#summary').innerText.includes('3 files')")
     print(page.locator("#summary").inner_text())
-    assert "1 errors" in page.locator("#summary").inner_text()
+    assert "1 error" in page.locator("#summary").inner_text()
     page.locator(".file").nth(1).click()
     assert "Silence" in page.locator("#issues").inner_text()
     assert all(method=="GET" and not url.startswith("http") for method,url in requests), requests
@@ -62,8 +63,20 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     page.locator("#cancel").click()
     page.locator("#notice").wait_for()
     assert "cancelled" in page.locator("#notice").inner_text()
+    # Drop a tiny local WAV through the same DataTransfer path as the UI.
+    transfer=page.evaluate_handle("""data => {
+      const bytes=Uint8Array.from(atob(data), c=>c.charCodeAt(0));
+      const drop=new DataTransfer();
+      drop.items.add(new File([bytes], 'dropped.wav', {type:'audio/wav'}));
+      return drop;
+    }""", b64encode(wav.read_bytes()).decode())
+    page.locator("#drop").dispatch_event("drop", {"dataTransfer":transfer})
+    page.wait_for_function("document.querySelector('#name').textContent==='dropped.wav'")
+    assert "Silence" in page.locator("#issues").inner_text()
     page.set_viewport_size({"width":390,"height":860})
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert all(method=="GET" and not url.startswith("http") for method,url in requests
+               if not url.endswith(("demo.json?v=040","ribbon.mp4","poster.jpg"))), requests
     assert not errors, errors
     browser.close()
 server.shutdown()

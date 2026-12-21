@@ -4,13 +4,22 @@
 ![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-164562)
 ![Processing](https://img.shields.io/badge/FFmpeg-local-087460)
 
-**Find blur, noise, block edges, repeated frames and audio faults in a batch of media exports.** Run the Python scanner locally, then open its JSON in a browser to see which files need review and where to look.
+**Check a batch of media exports before delivery.** Drop short videos or audio into the browser to review black frames, freezes and audio faults. Select a finding to replay it, then download a PDF or JSON report. The full Python scanner adds picture quality, loudness and delivery checks.
 
-**[Launch the interactive demo ↗](https://vivekiitb2708.github.io/media-guard-ai/)** · [Sample PDF](docs/sample-review.pdf) · [JSON](web/demo.json) · [Evaluation tasks](docs/evaluation.md) · [Implementation](mediaguard.py)
+**[Open MediaGuard ↗](https://vivekiitb2708.github.io/media-guard-ai/?v=040)** · [Sample PDF](docs/sample-review.pdf) · [JSON](web/demo.json) · [Evaluation tasks](docs/evaluation.md) · [Implementation](mediaguard.py)
 
 [![Moving blue and violet ribbons from the eight-second test clip](web/poster.jpg)](https://vivekiitb2708.github.io/media-guard-ai/)
 
-### Try a 30-second review
+## Browser quick scan · 0.4.0
+
+Select **Scan sample** to analyze the bundled video, or choose up to 10 files from your device. Your media stays local. No Python installation is required for the quick scan.
+
+- Video up to 100 MB and five minutes per file. Audio analysis up to 50 MB and two minutes.
+- Browser playback and audio support depend on the codec. Unavailable checks are marked for review.
+- Video is sampled four times per second. Confirm findings manually. For frame-level checks, use the full scanner.
+- [Browser guide and limitations](docs/browser.md) · [Chrome integration test](tests/browser_scan.py)
+
+### Try the saved seven-file demo
 
 1. Open **ribbon.mp4** in the [demo](https://vivekiitb2708.github.io/media-guard-ai/).
 2. Select **Black frames**, **Silence** or **Frozen video** to jump to the measured interval. Unmute to hear the tone.
@@ -26,7 +35,7 @@ These measurements come from [the included MP4](web/ribbon.mp4). Six synthetic f
 
 ## Video inspection · 0.3.0
 
-Choose **visual-check.mkv** in the [dashboard](https://vivekiitb2708.github.io/media-guard-ai/?v=030). Switch between the blur, noise and block edge examples to see the same target under each condition.
+Choose **visual-check.mkv** in the [dashboard](https://vivekiitb2708.github.io/media-guard-ai/?v=040). Switch between the blur, noise and block edge examples to see the same target under each condition.
 
 | Clean | Blur | Noise | Block edges |
 | --- | --- | --- | --- |
@@ -43,7 +52,7 @@ Select **stereo-check.wav** in the [dashboard](https://vivekiitb2708.github.io/m
 - Compare stereo RMS levels against a configurable 6 dB default. Intentional panning can exceed it.
 - Inspect loudness and true peak against your own delivery specification. These readings alone do not certify compliance.
 
-## Run locally
+## Full local scanner · 0.3.0
 
 Use Python 3.10+ with FFmpeg 6+ and ffprobe on your PATH. Install the package to get NumPy and the mediaguard command. No service account or API key is needed.
 
@@ -121,7 +130,7 @@ python -m unittest discover -s tests -v
 node --check web/app.js
 ```
 
-[33 tests](tests/) exercise real FFmpeg decoding, timestamp offsets, malformed inputs, threshold changes and the bundled sample. Node is only needed for the JavaScript syntax check. [GitHub Actions](.github/workflows/tests.yml) runs both checks.
+[33 Python tests](tests/) exercise real FFmpeg decoding, timestamp offsets, malformed inputs, threshold changes and the bundled sample. The browser suite adds four Node tests and a Chrome workflow. [GitHub Actions](.github/workflows/tests.yml) runs both suites.
 
 To regenerate the optional artwork and demo dataset, run `python samples.py` in a fresh checkout, install `requirements-demo.txt` and run `python make_demo.py`. This overwrites the demo files and requires libx264 and AAC encoding. Codec versions can change the precise timing and bitrate.
 

@@ -156,8 +156,9 @@ function load(data, isDemo, urls=new Map()) {
   byId('export').disabled = false;
   put('source', demo ? 'Synthetic demo' : data.engine==='browser' ? (data.sample?'Quick scan · sample':'Browser quick scan') : 'Local report');
   const count = state => data.files.filter(x => x.status === state).length;
-  put('summary', data.files.length + ' files  ·  ' + count('review') + ' for review  ·  ' +
-    count('pass') + ' passed  ·  ' + count('error') + ' errors');
+  put('summary', data.files.length + (data.files.length===1 ? ' file' : ' files') + '  ·  ' +
+    count('review') + ' for review  ·  ' + count('pass') + ' passed  ·  ' + count('error') +
+    (count('error')===1 ? ' error' : ' errors'));
   const p = data.policy;
   put('pictureRules', p.repeat_run ? 'Two samples trigger review for sharpness below ' +
     p.blur_floor + ', noise above ' + p.noise_limit + ' or grid step above ' + p.block_limit +
@@ -213,7 +214,7 @@ function inspect(f) {
   }
   byId('placeholder').hidden = preview || Boolean(f?.audio_metrics || f?.video_metrics);
   put('placeholder', f ? 'Report only · No preview attached' : 'No matching files');
-  put('hint', local ? 'Choose a time range to play it. Load demo to clear local previews.' : preview ? 'Select a finding to seek. Unmute for the test tone.' :
+  put('hint', local ? 'Select a time range to play it. Unmute to check audio. Load demo clears previews.' : preview ? 'Select a finding to seek. Unmute for the test tone.' :
     'Saved reports contain measurements only.');
   put('name', f?.name ?? 'Preview');
   put('status', f?.status || '');
@@ -266,7 +267,7 @@ function inspect(f) {
     };
     issues.append(row);
   }
-  if (!issues.childElementCount) issues.append(node('p','No findings under this policy.'));
+  if (!issues.childElementCount) issues.append(node('p','No findings in the checks performed.'));
 }
 
 function warn(message) {

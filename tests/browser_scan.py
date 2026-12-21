@@ -19,7 +19,14 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     errors, requests = [], []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("request", lambda req: requests.append((req.method, req.url)))
-    page.goto(f"http://127.0.0.1:{server.server_port}/")
+    origin=f"http://127.0.0.1:{server.server_port}/"
+    page.goto(origin)
+
+    def local_requests(assets):
+        allowed={origin+asset for asset in assets}
+        return all(method=="GET" and (url.startswith("blob:"+origin) or url in allowed)
+                   for method,url in requests)
+
     page.wait_for_function("document.querySelector('#summary').innerText.includes('7 files')")
     page.locator("#example").click()
     page.wait_for_function("document.querySelector('#source').textContent.includes('sample')")
@@ -45,7 +52,8 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     assert "1 error" in page.locator("#summary").inner_text()
     page.locator(".file").nth(1).click()
     assert "Silence" in page.locator("#issues").inner_text()
-    assert all(method=="GET" and not url.startswith("http") for method,url in requests), requests
+    # Chrome may reload the bundled poster when a preview is detached.
+    assert local_requests(["poster.jpg"]), requests
     for selector,ext in [("#pdf","pdf"),("#export","json")]:
         with page.expect_download() as dl:
             page.locator(selector).click()
@@ -82,8 +90,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     assert "Silence" in page.locator("#issues").inner_text()
     page.set_viewport_size({"width":390,"height":860})
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-    assert all(method=="GET" and not url.startswith("http") for method,url in requests
-               if not url.endswith(("demo.json?v=040","ribbon.mp4","poster.jpg"))), requests
+    assert local_requests(["demo.json?v=040","ribbon.mp4","poster.jpg"]), requests
     page.locator("#defaults").click()
     assert page.input_value("#black_s")=="0.5"
     data["version"]="0.4.0"

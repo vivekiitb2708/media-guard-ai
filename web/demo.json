@@ -1,0 +1,144 @@
+{
+  "version": "0.1.0",
+  "policy": {
+    "black_s": 0.5,
+    "freeze_s": 0.75,
+    "silence_s": 0.5,
+    "quiet_db": -50,
+    "freeze_db": -60,
+    "max_start_gap_ms": 80
+  },
+  "files": [
+    {
+      "name": "ribbon.mp4",
+      "duration": 8.0,
+      "start_gap_ms": 0.0,
+      "bit_rate": "408650",
+      "video": {
+        "codec_name": "h264",
+        "width": 480,
+        "height": 270,
+        "avg_frame_rate": "25/1"
+      },
+      "audio": {
+        "codec_name": "aac",
+        "channels": 1,
+        "sample_rate": "48000"
+      },
+      "flags": [],
+      "events": [
+        {
+          "kind": "black",
+          "start": 2.0,
+          "end": 3.0
+        },
+        {
+          "kind": "silence",
+          "start": 4.0107,
+          "end": 5.5039
+        },
+        {
+          "kind": "freeze",
+          "start": 6.4,
+          "end": 8.0
+        }
+      ],
+      "status": "review"
+    },
+    {
+      "name": "control.mkv",
+      "duration": 6.0,
+      "start_gap_ms": 0.0,
+      "bit_rate": "3079373",
+      "video": {
+        "codec_name": "ffv1",
+        "width": 480,
+        "height": 270,
+        "avg_frame_rate": "25/1"
+      },
+      "audio": {
+        "codec_name": "pcm_s16le",
+        "channels": 1,
+        "sample_rate": "48000"
+      },
+      "flags": [],
+      "events": [],
+      "status": "pass"
+    },
+    {
+      "name": "dropouts.mkv",
+      "duration": 6.0,
+      "start_gap_ms": 0.0,
+      "bit_rate": "2706964",
+      "video": {
+        "codec_name": "ffv1",
+        "width": 480,
+        "height": 270,
+        "avg_frame_rate": "25/1"
+      },
+      "audio": {
+        "codec_name": "pcm_s16le",
+        "channels": 1,
+        "sample_rate": "48000"
+      },
+      "flags": [],
+      "events": [
+        {
+          "kind": "black",
+          "start": 1.0,
+          "end": 2.0
+        },
+        {
+          "kind": "silence",
+          "start": 3.008,
+          "end": 4.5013
+        }
+      ],
+      "status": "review"
+    },
+    {
+      "name": "hold.mkv",
+      "duration": 6.0,
+      "start_gap_ms": 0.0,
+      "bit_rate": "3059744",
+      "video": {
+        "codec_name": "ffv1",
+        "width": 480,
+        "height": 270,
+        "avg_frame_rate": "25/1"
+      },
+      "audio": {
+        "codec_name": "pcm_s16le",
+        "channels": 1,
+        "sample_rate": "48000"
+      },
+      "flags": [],
+      "events": [
+        {
+          "kind": "freeze",
+          "start": 3.96,
+          "end": 6.0
+        }
+      ],
+      "status": "review"
+    },
+    {
+      "name": "muted.mkv",
+      "duration": 6.0,
+      "start_gap_ms": null,
+      "bit_rate": "2308500",
+      "video": {
+        "codec_name": "ffv1",
+        "width": 480,
+        "height": 270,
+        "avg_frame_rate": "25/1"
+      },
+      "audio": null,
+      "flags": [
+        "missing_audio"
+      ],
+      "events": [],
+      "status": "review"
+    }
+  ]
+}

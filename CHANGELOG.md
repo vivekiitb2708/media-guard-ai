@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Publish successful 420-clip prompt-disjoint Video-Bench experiment: 73.16% held-out pairwise agreement vs 50.65% existing scanner (+22.51 points), with exact artifact, prompt-cluster uncertainty and limitations. Production QA unchanged.
+- Add public browser-testing and reproduction invitations; bound decoder setup and record cancelled pre-evaluation attempt.
+
 - Freeze a separate experimental motion/appearance ranking protocol with a prompt-disjoint Video-Bench split and manual workflow. The original negative pilot remains unchanged.
 
 - Add manual authorized Video-Bench pilot workflow, archive checks and citation DOI for v0.8.0.

@@ -1,0 +1,12 @@
+{
+  "repository": "shotstack/test-media",
+  "revision": "b790a2b72325feecd189291c52663ed8123b1839",
+  "license": "CC0-1.0",
+  "paths": [
+    "orientation/h1080_w1920_f30_a16-9_r0.mp4",
+    "orientation/h1920_w1080_f30_a9-16_r90.mp4",
+    "orientation/h1080_w1920_f30_a16-9_r180.mp4",
+    "orientation/h1920_w1080_f30_a9-16_r270.mp4",
+    "captioning/scott-ko.mp4"
+  ]
+}

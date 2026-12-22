@@ -1,0 +1,26 @@
+name: Camera benchmark
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'benchmark/**'
+      - 'mg_temporal.py'
+      - '.github/workflows/benchmark.yml'
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: python -m pip install 'numpy>=1.26,<3'
+      - run: python benchmark/run.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: camera-benchmark
+          path: results.json

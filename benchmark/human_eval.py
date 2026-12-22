@@ -36,6 +36,24 @@ def annotations(path, media_root, limit=None):
         videos, ratings = item["videos"], item["human_anno"]
         if not videos or set(videos) != set(ratings):
             raise ValueError(f"Model mismatch at item {index}")
+        for scores in ratings.values():
+            if not isinstance(scores, list) or not scores or any(
+                type(score) not in (int, float) or not 0 <= score <= 5 for score in scores
+            ):
+                raise ValueError(f"Invalid 0–5 source rating at item {index}")
+        counts = {len(scores) for scores in ratings.values()}
+        if len(counts) != 1:
+            raise ValueError(f"Unequal rater counts at item {index}")
+        # Pinned source uses zero only across every model in a rater slot.
+        # Treat such slots as missing, not as evidence of bad quality.
+        excluded = []
+        for slot, values in enumerate(zip(*ratings.values())):
+            if all(v == 0 for v in values):
+                excluded.append(slot)
+            elif any(v == 0 for v in values):
+                raise ValueError(f"Ambiguous partial-zero rater slot at item {index}")
+        if len(excluded) == counts.pop():
+            raise ValueError(f"No nonzero ratings at item {index}")
         for model in sorted(videos):
             rel = videos[model]
             if Path(rel).is_absolute():
@@ -46,15 +64,12 @@ def annotations(path, media_root, limit=None):
             if path in seen:
                 raise ValueError(f"Duplicate video: {rel}")
             seen.add(path)
-            scores = ratings[model]
-            if not isinstance(scores, list) or not scores or any(
-                type(score) not in (int, float) or not 1 <= score <= 5 for score in scores
-            ):
-                raise ValueError(f"Invalid 1–5 rating for {rel}")
+            scores = [score for i, score in enumerate(ratings[model]) if i not in excluded]
             if not path.is_file():
                 raise FileNotFoundError(f"Missing annotated file: {rel}")
             rows.append({"item": index, "model": model, "video": rel,
-                         "rating": mean(scores), "rating_count": len(scores), "path": path})
+                         "rating": mean(scores), "rating_count": len(scores),
+                         "excluded_zero_ratings": len(excluded), "path": path})
     return rows
 
 
@@ -105,6 +120,7 @@ def evaluate(annotation_file, root, limit=None):
         "upstream_revision": ANNOTATION_REVISION,
         "upstream_blob": ANNOTATION_BLOB,
         "limit": limit, "items": len({r["item"] for r in rows}), "clips": len(rows),
+        "excluded_zero_ratings": sum(r["excluded_zero_ratings"] for r in rows),
         "ffmpeg": subprocess.check_output(["ffmpeg", "-version"], text=True).splitlines()[0],
         "numpy": np.__version__,
         "metrics": {k: pairwise(rows, k) for k in

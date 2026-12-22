@@ -47,6 +47,23 @@ class ExternalTests(unittest.TestCase):
         })
         self.assertIsNone(pairwise(rows[-1:], "score")["agreement"])
 
+    def test_missing_rater_slots(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            for name in ("a.mp4", "b.mp4"):
+                (root / name).touch()
+            data = [{"videos": {"a": "a.mp4", "b": "b.mp4"},
+                     "human_anno": {"a": [4, 0, 5], "b": [2, 0, 4]}}]
+            path = root / "annotations.json"
+            path.write_text(json.dumps(data))
+            rows = annotations(path, root)
+            self.assertEqual([r["rating"] for r in rows], [4.5, 3.0])
+            self.assertEqual([r["excluded_zero_ratings"] for r in rows], [1, 1])
+            data[0]["human_anno"]["b"][1] = 3
+            path.write_text(json.dumps(data))
+            with self.assertRaisesRegex(ValueError, "partial-zero"):
+                annotations(path, root)
+
     def test_annotation_validation(self):
         with TemporaryDirectory() as folder:
             root = Path(folder)
@@ -65,7 +82,7 @@ class ExternalTests(unittest.TestCase):
             data[0]["videos"]["a"] = "a.mp4"
             data[0]["human_anno"]["a"] = [6]
             annotation.write_text(json.dumps(data))
-            with self.assertRaisesRegex(ValueError, "Invalid 1"):
+            with self.assertRaisesRegex(ValueError, "Invalid 0"):
                 annotations(annotation, root)
             data[0]["human_anno"]["a"] = [4]
             path.unlink()

@@ -1,0 +1,57 @@
+name: Video-Bench prompt-disjoint holdout
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: videobench-holdout
+  cancel-in-progress: false
+jobs:
+  holdout:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install local scanner and download client
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          python -m pip install . 'huggingface_hub==0.34.4'
+      - name: Download pinned public human annotations
+        run: |
+          mkdir -p "$RUNNER_TEMP/videobench"
+          curl --fail --location --retry 3 --max-time 120 \
+            https://raw.githubusercontent.com/Video-Bench/Video-Bench/d40b917c4238011aea27d24f85b1e3bf996715bd/data/human_anno/temporal_consistency.json \
+            --output "$RUNNER_TEMP/videobench/temporal_consistency.json"
+      - name: Download gated archive using repository secret
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_HUB_DISABLE_TELEMETRY: '1'
+          HF_HUB_DISABLE_PROGRESS_BARS: '1'
+        run: |
+          if [ -z "$HF_TOKEN" ]; then
+            echo "::error::Add a read-only Hugging Face token as repository secret HF_TOKEN after obtaining Video-Bench access."
+            exit 1
+          fi
+          hf download Video-Bench/Video-Bench_videos action.zip \
+            --repo-type dataset \
+            --revision 9000d1e14055106c8b8383c59e48da3d31648225 \
+            --local-dir "$RUNNER_TEMP/videobench"
+      - name: Evaluate fixed 420-clip experiment
+        run: |
+          python benchmark/videobench_holdout.py \
+            --archive "$RUNNER_TEMP/videobench/action.zip" \
+            --annotations "$RUNNER_TEMP/videobench/temporal_consistency.json" \
+            --output holdout-results.json
+      - name: Upload metrics only (no media or credentials)
+        uses: actions/upload-artifact@v4
+        with:
+          name: videobench-holdout-results
+          path: holdout-results.json
+          if-no-files-found: error
+          retention-days: 14

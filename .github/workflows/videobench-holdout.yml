@@ -18,10 +18,31 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Install local scanner and download client
+      - name: Install scanner, pinned FFmpeg wheel and download client
+        timeout-minutes: 5
         run: |
-          sudo apt-get update && sudo apt-get install -y ffmpeg
           python -m pip install . 'huggingface_hub==0.34.4'
+          python -m pip install --only-binary=:all: 'imageio-ffmpeg==0.6.0'
+          mkdir -p "$RUNNER_TEMP/mediaguard-bin"
+          python - <<'PYTHON'
+          import os
+          from pathlib import Path
+          import imageio_ffmpeg
+          binary = Path(imageio_ffmpeg.get_ffmpeg_exe()).resolve()
+          package = Path(imageio_ffmpeg.__file__).resolve().parent
+          if not binary.is_file() or not binary.is_relative_to(package):
+              raise SystemExit("Expected the pinned wheel's bundled FFmpeg executable")
+          (Path(os.environ["RUNNER_TEMP"]) / "mediaguard-bin" / "ffmpeg").symlink_to(binary)
+          PYTHON
+          echo "$RUNNER_TEMP/mediaguard-bin" >> "$GITHUB_PATH"
+      - name: Smoke test the bundled decoder before downloading data
+        run: |
+          ffmpeg -version
+          python - <<'PYTHON'
+          from mg_temporal import decode
+          frames = decode("web/ribbon.mp4", native=True)
+          assert frames.shape[1:] == (180, 320) and len(frames) >= 4
+          PYTHON
       - name: Download pinned public human annotations
         run: |
           mkdir -p "$RUNNER_TEMP/videobench"

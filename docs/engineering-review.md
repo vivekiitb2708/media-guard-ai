@@ -1,6 +1,6 @@
 # Engineering review and ownership checklist
 
-MediaGuard is deliberately deterministic, not a trained AI model. Existing code and this upgrade were developed with AI assistance. The following checklist is for the maintainer to **personally** execute, explain and modify; it is not a claim that those tasks have already been completed by a human.
+MediaGuard’s production QA scanner is deliberately deterministic, not a trained AI model. The separate research experiment fits a small ridge ranking model, which is not part of the production scanner. Existing code and this upgrade were developed with AI assistance. The following checklist is for the maintainer to **personally** execute, explain and modify; it is not a claim that those tasks have already been completed by a human.
 
 ## Trace the implementation
 

@@ -6,11 +6,17 @@
 
 **Check a batch of media exports before delivery.** Drop short videos or audio into the browser to review black frames, freezes and audio faults. Select a finding to replay it, then download a PDF or JSON report. The full Python scanner adds picture quality, loudness and delivery checks.
 
-**[Open MediaGuard ↗](https://vivekiitb2708.github.io/media-guard-ai/?v=050)** · [Sample PDF](docs/sample-review.pdf) · [JSON](web/demo.json) · [Evaluation tasks](docs/evaluation.md) · [Implementation](mediaguard.py)
+**[Open MediaGuard ↗](https://vivekiitb2708.github.io/media-guard-ai/?v=060)** · [Sample PDF](docs/sample-review.pdf) · [JSON](web/demo.json) · [Evaluation tasks](docs/evaluation.md) · [Implementation](mediaguard.py)
 
 [![Moving blue and violet ribbons from the eight-second test clip](web/poster.jpg)](https://vivekiitb2708.github.io/media-guard-ai/)
 
-## Browser quick scan · 0.5.0
+## Compare video exports · 0.6.0
+
+[Run a comparison](https://vivekiitb2708.github.io/media-guard-ai/compare.html) · [Read the method and benchmark](docs/temporal.md) · [Inspect the 11 synthetic cases](tests/temporal.js)
+
+Compare two aligned edits locally. Scrub both previews together, jump to repeated samples or brightness flicker, and save a JSON record. The first 15 shared seconds are sampled at 12 Hz. The consistency score describes two temporal signals only.
+
+## Browser quick scan · report format 0.5.0
 
 Open **Scan thresholds & report branding** before scanning to add a studio and client name or adjust minimum event durations. The same settings appear in the PDF and JSON. [Compare free scans and paid audits](https://vivekiitb2708.github.io/media-guard-ai/pricing.html).
 
@@ -37,7 +43,7 @@ These measurements come from [the included MP4](web/ribbon.mp4). Six synthetic f
 
 ## Video inspection · 0.3.0
 
-Choose **visual-check.mkv** in the [dashboard](https://vivekiitb2708.github.io/media-guard-ai/?v=050). Switch between the blur, noise and block edge examples to see the same target under each condition.
+Choose **visual-check.mkv** in the [dashboard](https://vivekiitb2708.github.io/media-guard-ai/?v=060). Switch between the blur, noise and block edge examples to see the same target under each condition.
 
 | Clean | Blur | Noise | Block edges |
 | --- | --- | --- | --- |

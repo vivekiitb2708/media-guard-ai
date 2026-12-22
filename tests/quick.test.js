@@ -46,3 +46,4 @@ test('browser PDF preserves branding and minimum durations',()=>{
     policy:scan.create({black_s:1.25}).policy,files:[]},{},false);
   for(const s of ['Test Studio','Cut 02','Black 1.25']) assert.ok(data.includes(s));
 });
+require('./temporal.js');

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MediaGuard AI · Compare video exports</title>
+<meta name="description" content="Inspect repeated samples and brightness flicker across two video exports.">
+<link rel="stylesheet" href="style.css?v=060">
+<script defer src="scanner.js?v=060"></script>
+<script defer src="temporal.js?v=060"></script>
+<script defer src="compare.js?v=060"></script>
+</head><body>
+<header><div class="wrap flex">
+<a class="brand" href="./"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#68edc0"/><path stroke="#102636" stroke-width="2.5" stroke-linecap="round" d="M6 16h3l3-8 5 16 3-12 3 4h3"/></svg>MediaGuard <b>AI</b></a>
+<nav><a href="./?v=060">Quick scan</a><a href="pricing.html">Pricing</a></nav></div></header>
+<main class="wrap lab">
+<div class="lead"><p class="kicker">Temporal review · v0.6</p>
+<h1>Compare video exports</h1>
+<p>Choose two cuts with the same start time. Inspect the first 15 shared seconds at 12 samples per second. Up to 100 MB each. Files stay on your device.</p></div>
+<section class="card">
+<div class="pair">
+<label>Before<input type="file" accept="video/*" id="before"></label>
+<label>After<input type="file" accept="video/*" id="after"></label>
+</div>
+<div class="actions"><button id="run">Compare files</button><button id="demo">Run sample comparison</button><button hidden id="stop">Cancel</button></div>
+<p id="state" role="status">The sample adds brightness flicker and a frame hold to a copy of the ribbon clip.</p>
+</section>
+<section id="result" hidden>
+<div class="flex lead"><h2 id="summary"></h2><button id="save">Save comparison JSON</button></div>
+<div class="pair">
+<article class="card"><h3>Before</h3><h2 id="name0"></h2><canvas width="320" height="180" aria-label="Before frame"></canvas><p id="metrics0"></p><div id="bar0"></div></article>
+<article class="card"><h3>After</h3><h2 id="name1"></h2><canvas width="320" height="180" aria-label="After frame"></canvas><p id="metrics1"></p><div id="bar1"></div></article>
+</div>
+<div class="card seek"><label for="seek">Inspect both frames · <output id="clock"></output></label>
+<input type="range" min="0" value="0" step="1" id="seek">
+<p id="detail"></p><div id="jumps"></div></div>
+</section>
+<details open><summary>How to read the results</summary>
+<p>Consistency is the percentage of sampled transitions with neither a repeated grayscale image nor a flicker flag. Higher scores mean fewer flags. A deliberate still can score poorly. Fast flicker, local changes and issues between samples may go undetected.</p>
+<p>Orange marks alternating brightness jumps. Purple marks repeated samples. The score measures these two signals only. It cannot determine AI origin, realism or safety. The JSON includes sample indices and brightness changes.</p>
+<a href="https://github.com/vivekiitb2708/media-guard-ai/blob/main/docs/temporal.md">Method and benchmark ↗</a></details>
+</main></body></html>

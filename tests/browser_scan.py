@@ -101,6 +101,29 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     page.get_by_text("Pricing",exact=True).click()
     assert page.locator("#quote").get_attribute("href").startswith("mailto:vivekiitb2708@gmail.com?")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.goto(origin+"compare.html")
+    page.click("#demo")
+    page.wait_for_selector("#result")
+    assert page.locator("#bar1 .pulse").count()>=8
+    assert page.locator("#bar1 .repeat").count()>=12
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.locator("#jumps button").first.click()
+    assert float(page.input_value("#seek"))>0
+    for selector in ["#before","#after"]:
+        page.locator(selector).set_input_files(root/"web/ribbon.mp4")
+    requests.clear()
+    page.click("#run")
+    page.get_by_text("Local comparison",exact=False).wait_for()
+    assert local_requests([]),requests
+    with page.expect_download() as export:
+        page.click("#save")
+    result=json.loads(Path(export.value.path()).read_text())
+    left,right=result["clips"]
+    assert left==right and left["samples"]==96
+    assert left["repeats"] and not result["sample"]
+    page.click("#demo")
+    page.click("#stop")
+    page.get_by_text("Comparison cancelled.").wait_for()
     assert not errors, errors
     browser.close()
 server.shutdown()

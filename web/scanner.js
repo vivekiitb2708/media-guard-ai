@@ -180,7 +180,7 @@ function createScan(options={}) {
       media.load();
     }
   }
-  return {scan,policy,pictureTracker,audio,create:createScan};
+  return {waitFor,scan,policy,pictureTracker,audio,create:createScan};
 }
 const QuickScan=createScan();
 if (typeof module !== 'undefined') module.exports=QuickScan;

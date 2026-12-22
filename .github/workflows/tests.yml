@@ -6,17 +6,22 @@ jobs:
   verify:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.12']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: ${{ matrix.python }}
       - name: Install decoders
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Install scanner and PDF dependencies
         run: python -m pip install ".[api]" "reportlab>=4,<5"
       - name: Check dashboard script
-        run: node --check web/app.js
+        run: |
+          for script in web/*.js; do node --check "$script"; done
       - name: Run generated media cases
         run: python -m unittest discover -s tests -v
   browser:

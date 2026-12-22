@@ -9,3 +9,7 @@ samples/
 reports/
 .coverage
 .DS_Store
+results.json
+external-run.json
+human-results.json
+external-media/

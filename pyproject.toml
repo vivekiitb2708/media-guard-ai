@@ -1,12 +1,15 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "media-guard-ai"
-version = "0.7.0"
+version = "0.8.0"
 description = "Local FFmpeg media quality checks with JSON reports"
 requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+readme = "README.md"
 dependencies = ["numpy>=1.26,<3"]
 
 [project.scripts]
@@ -17,3 +20,8 @@ py-modules = ["mediaguard", "mg_audio", "mg_video", "mg_temporal", "mg_api"]
 
 [project.optional-dependencies]
 api = ["fastapi>=0.115,<1", "uvicorn>=0.30,<1", "httpx>=0.27,<0.29"]
+
+[project.urls]
+Repository = "https://github.com/vivekiitb2708/media-guard-ai"
+Issues = "https://github.com/vivekiitb2708/media-guard-ai/issues"
+Documentation = "https://github.com/vivekiitb2708/media-guard-ai/tree/main/docs"

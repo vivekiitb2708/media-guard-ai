@@ -3,6 +3,7 @@ from base64 import b64encode
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
+import os
 from pathlib import Path
 import tempfile
 import threading
@@ -14,7 +15,8 @@ root = Path(__file__).resolve().parents[1]
 server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=str(root/"web")))
 threading.Thread(target=server.serve_forever, daemon=True).start()
 with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
-    browser = pw.chromium.launch(channel="chrome")
+    executable = os.environ.get("MEDIAGUARD_BROWSER_EXECUTABLE")
+    browser = pw.chromium.launch(executable_path=executable) if executable else pw.chromium.launch(channel="chrome")
     page = browser.new_page()
     errors, requests = [], []
     page.on("pageerror", lambda e: errors.append(str(e)))

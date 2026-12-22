@@ -1,0 +1,28 @@
+{
+  "repository": "zai-org/CogVideo",
+  "revision": "7a1af7154511e0ce4e4be8d62faa8c5e5a3532d2",
+  "gallery_provenance": "https://github.com/zai-org/CogVideo/blob/34dd61430eb49d180befbf747f823cf4e54aa6b5/README.md#cogvideox-2b-gallery",
+  "model": "CogVideoX-2B",
+  "clips": [
+    {
+      "id": "toy-ship",
+      "path": "resources/videos/1.mp4",
+      "sha256": "122fa0b48bac71f7661b552546a4d23336eebf2f37fb882d3a64a59e229c2569"
+    },
+    {
+      "id": "forest-drive",
+      "path": "resources/videos/2.mp4",
+      "sha256": "6e738926f262a28b3b9af6573987905457ea82cdcadb0ec04ad9ab134324f5cc"
+    },
+    {
+      "id": "street-artist",
+      "path": "resources/videos/3.mp4",
+      "sha256": "b50ba85a4d40b0431d402c9c526a2e6050c649dad4cb58856c21ce40b54ed7e9"
+    },
+    {
+      "id": "city-closeup",
+      "path": "resources/videos/4.mp4",
+      "sha256": "2ebcc9647b8416472489bc37ce7b141a58c8bed5da9d91790457b89916ff7b26"
+    }
+  ]
+}

@@ -8,3 +8,10 @@ Start with a small failing test in tests/test_guard.py and a synthetic input tha
 4. Document the commands and measured results in the pull request. Credit generated code and explain what you verified personally.
 
 A useful independent exercise is adding a WAV peak detector. Compare a quiet sine wave with an intentionally saturated signal. Explain why a single full-scale sample is insufficient evidence of sustained clipping and test the distinction between channels.
+
+## Independent evaluation and first contributions
+
+- Reproduce the [external video screening](docs/external-evaluation.md) on another machine and file an Independent reproduction issue with the commit, decoder version and observed counts.
+- Help test low-frame-rate exports, near-duplicates or intentional stills. Start with a failing test, then make a small pull request; see the [engineering review checklist](docs/engineering-review.md).
+- If you have authorized access to Video-Bench, run the fixed human-rating protocol and report disagreements as well as agreement. Do not attach gated videos.
+- Stars and forks are appreciated **only if the project is genuinely useful**; independent reproduction and substantive feedback are more valuable than popularity alone.

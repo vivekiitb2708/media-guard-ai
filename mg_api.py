@@ -8,11 +8,11 @@ from fastapi import FastAPI, HTTPException, Request
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from mg_temporal import analyze, decode, PROFILES
+from mg_temporal import HZ, analyze, decode, PROFILES
 
 MAX_BYTES = 20_000_000
-app = FastAPI(title="MediaGuard temporal review", version="0.7.0",
-              description="Local MP4 screening at 12 Hz for up to 15 seconds. Use trusted media only.")
+app = FastAPI(title="MediaGuard temporal review", version="0.8.0",
+              description="Local MP4 screening at 12 Hz or native cadence, up to 15 seconds / 180 frames. Use trusted media only.")
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
 
 
@@ -26,8 +26,10 @@ def health():
     responses={413: {"description": "Over 20 MB"}, 415: {"description": "Expected video/mp4"},
                422: {"description": "Invalid profile or unreadable video"},
                504: {"description": "Decoder timeout"}})
-async def temporal(request: Request, profile: Literal["standard","sensitive","conservative"]="standard"):
-    """Send raw MP4 bytes. Transition index i ends at i / hz seconds."""
+async def temporal(request: Request,
+                   profile: Literal["standard","sensitive","conservative"]="standard",
+                   cadence: Literal["sampled", "native"]="sampled"):
+    """Send raw MP4 bytes. Sampled indices map to seconds; native indices are ordinal."""
     if request.headers.get("content-type","").split(";")[0].strip().lower() != "video/mp4":
         raise HTTPException(415, "Send raw video/mp4 bytes")
     with TemporaryDirectory() as folder:
@@ -42,8 +44,11 @@ async def temporal(request: Request, profile: Literal["standard","sensitive","co
         if not size:
             raise HTTPException(422, "Empty video")
         try:
-            frames = await run_in_threadpool(decode, path)
-            return await run_in_threadpool(analyze, frames, profile)
+            native = cadence == "native"
+            frames = await run_in_threadpool(decode, path, native=native)
+            result = await run_in_threadpool(analyze, frames, profile, hz=None if native else HZ)
+            result["cadence"] = cadence
+            return result
         except TimeoutExpired as exc:
             raise HTTPException(504, "FFmpeg exceeded 30 seconds") from exc
         except FileNotFoundError as exc:

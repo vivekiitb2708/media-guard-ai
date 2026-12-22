@@ -31,8 +31,8 @@ class ApiTests(unittest.TestCase):
     def setUp(self):
         self.client = TestClient(mg_api.app, base_url="http://127.0.0.1")
 
-    def post(self, data, profile="standard"):
-        return self.client.post("/v1/temporal",params={"profile":profile},
+    def post(self, data, profile="standard", cadence="sampled"):
+        return self.client.post("/v1/temporal",params={"profile":profile, "cadence":cadence},
                                 headers={"content-type":"video/mp4"},content=data)
 
     def test_video(self):
@@ -41,6 +41,14 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(result.status_code,200)
         self.assertEqual(result.json()["samples"],96)
         self.assertTrue(result.json()["repeats"])
+
+    def test_native_cadence(self):
+        result = self.post((Path(__file__).resolve().parents[1]/"web/ribbon.mp4").read_bytes(),
+                           cadence="native")
+        self.assertEqual(result.status_code, 200)
+        self.assertEqual(result.json()["cadence"], "native")
+        self.assertIsNone(result.json()["hz"])
+        self.assertEqual(self.post(b"movie", cadence="invalid").status_code, 422)
 
     def test_rejections(self):
         self.assertEqual(self.client.post("/v1/temporal",json={}).status_code,415)

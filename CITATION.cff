@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the repository and credit the upstream media and annotation datasets separately."
+title: "MediaGuard AI"
+type: software
+authors:
+  - family-names: Verma
+    given-names: Vivek Kumar
+version: 0.8.0
+license: MIT
+repository-code: "https://github.com/vivekiitb2708/media-guard-ai"
+keywords:
+  - media quality assurance
+  - FFmpeg
+  - AI-generated video
+  - temporal diagnostics

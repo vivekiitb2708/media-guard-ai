@@ -1,6 +1,8 @@
 # MediaGuard AI
 
 [![Media checks](https://github.com/vivekiitb2708/media-guard-ai/actions/workflows/tests.yml/badge.svg)](https://github.com/vivekiitb2708/media-guard-ai/actions/workflows/tests.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![AI output screening](https://github.com/vivekiitb2708/media-guard-ai/actions/workflows/external.yml/badge.svg)](https://github.com/vivekiitb2708/media-guard-ai/actions/workflows/external.yml)
 ![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-164562)
 ![Processing](https://img.shields.io/badge/FFmpeg-local-087460)
 
@@ -10,11 +12,17 @@
 
 [![Moving blue and violet ribbons from the eight-second test clip](web/poster.jpg)](https://vivekiitb2708.github.io/media-guard-ai/)
 
-## Camera benchmark and local API · 0.7.0
+## External evaluation — real AI-generated MP4s
+
+[Measured report](docs/external-evaluation.md) · [Raw observations](benchmark/external_results.json) · [Reproduce](benchmark/external.py) · [Human-rating protocol](benchmark/human_eval.py)
+
+Four original CogVideoX-2B gallery exports reveal a sampling confound: 12 Hz sampling created 100 repeated transitions across 292 transitions in 8 fps videos; native-cadence analysis found zero exact repeats across 192 transitions. These are observed signals, **not labeled accuracy or proof of perfect quality**. The local temporal API now exposes native cadence. The independent Video-Bench human-rating adapter is implemented; its gated media evaluation has not yet been run.
+
+## Camera benchmark · 0.7.0 and local API · 0.8.0
 
 [Explore results](https://vivekiitb2708.github.io/media-guard-ai/benchmark.html) · [Technical report](docs/benchmark.md) · [Run the API](docs/api.md) · [Raw JSON](web/benchmark.json)
 
-Five CC0 camera clips support 50 controlled cases. The standard profile missed 65 of 175 positive transition labels. The sensitive profile missed 25 but raised 40 false alarms. Both had 97.2% accuracy. Compare precision and recall before choosing a threshold. These results measure injected defects on decoded frames. Real AI video accuracy remains unmeasured.
+Five CC0 camera clips support 50 controlled cases. The standard profile missed 65 of 175 positive transition labels. The sensitive profile missed 25 but raised 40 false alarms. Both had 97.2% accuracy. Compare precision and recall before choosing a threshold. These results measure injected defects on decoded frames. Real AI video event-level accuracy remains unmeasured; see the separate model-output screening above.
 
 ## Compare video exports · 0.6.0
 
@@ -135,16 +143,17 @@ flowchart TD
   F --> H["Pipeline exit status"]
 ```
 
-The scanner uses deterministic rules. It does not run a trained model, measure lip sync, detect every form of corruption or judge creative intent. The AI evaluation use case is testing generated media workflows against known faults. This is an AI-generated reference implementation for independent study. The measured results are synthetic tests, with no production accuracy claim.
+The scanner uses deterministic rules. It does not run a trained model, measure lip sync, detect every form of corruption or judge creative intent. The AI evaluation use case is testing generated media workflows against known faults. Development has used AI assistance; the [engineering review checklist](docs/engineering-review.md) supports independent understanding, debugging and extension. Controlled results measure injected faults; external results measure unmodified model outputs without human labels. No production accuracy claim.
 
 ## Verification
 
 ```sh
 python -m unittest discover -s tests -v
 node --check web/app.js
+node --test tests/quick.test.js
 ```
 
-[33 Python tests](tests/) exercise real FFmpeg decoding, timestamp offsets, malformed inputs, threshold changes and the bundled sample. The browser suite adds four Node tests and a Chrome workflow. [GitHub Actions](.github/workflows/tests.yml) runs both suites.
+[Python regression tests](tests/) exercise real FFmpeg decoding, timestamp offsets, malformed inputs, threshold changes and the bundled sample. The browser suite adds Node tests and a Chrome integration workflow. [GitHub Actions](.github/workflows/tests.yml) runs both suites.
 
 To regenerate the optional artwork and demo dataset, run `python samples.py` in a fresh checkout, install `requirements-demo.txt` and run `python make_demo.py`. This overwrites the demo files and requires libx264 and AAC encoding. Codec versions can change the precise timing and bitrate.
 
@@ -163,3 +172,7 @@ To regenerate the optional artwork and demo dataset, run `python samples.py` in 
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to add and test a check |
 
 The public demo is served from the [portfolio mirror](https://github.com/vivekiitb2708/vivekiitb2708.github.io/tree/main/media-guard-ai). Changes to this repository's web folder require a separate mirror update.
+
+## License and participation
+
+Original project code is available under the [MIT license](LICENSE); third-party data and dependencies retain their own terms ([attribution](THIRD_PARTY.md)). [Contribute](CONTRIBUTING.md), [report a bug or reproduce results](https://github.com/vivekiitb2708/media-guard-ai/issues/new/choose), and review the [security policy](SECURITY.md). Independent replication and feedback are welcome.

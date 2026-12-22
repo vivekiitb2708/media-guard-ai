@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Freeze a separate experimental motion/appearance ranking protocol with a prompt-disjoint Video-Bench split and manual workflow. The original negative pilot remains unchanged.
+
 - Add manual authorized Video-Bench pilot workflow, archive checks and citation DOI for v0.8.0.
 - Publish the fixed 70-clip human-rated pilot and its negative result: 192 detector ties, 0.50 pairwise agreement (constant baseline). Retain the immutable v0.8.0 archive and do not claim broad temporal quality accuracy.
 

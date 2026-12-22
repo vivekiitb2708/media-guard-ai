@@ -28,3 +28,8 @@ MediaGuard is deliberately deterministic, not a trained AI model. Existing code 
 Prepare a five-minute live walkthrough: run the CLI, open the report, reproduce the cadence failure, inspect the native result, then explain the validation layers and the remaining human evaluation. State what you wrote, what AI assisted with, what you reviewed yourself, and what you have not yet verified.
 
 **Completion record:** record commands, date, commit SHA, observed outcomes and reviewer feedback in a personal issue or PR. Do not claim personal completion until performed.
+
+
+## Experimental ranking ownership exercise
+
+Before using the research story in an interview: inspect `benchmark/temporal_ranker.py` and the frozen split in `benchmark/videobench_holdout.py`. Create a translated-square fixture, predict which residual should fall after alignment, and verify it. Explain why a broad movement or camera pan can still be a valid clip; why development means and standard deviations must not be estimated on held-out clips; and why splitting three generations of the same prompt across sets is leakage. Independently rerun the workflow or local command and record the actual result. If you change the model after examining held-out metrics, treat that held-out split as development for future work and reserve a fresh independent split.

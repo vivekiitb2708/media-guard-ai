@@ -13,6 +13,8 @@
 
 [![Moving blue and violet ribbons from the eight-second test clip](web/poster.jpg)](https://vivekiitb2708.github.io/media-guard-ai/)
 
+**Help validate MediaGuard:** [Try the three-minute browser check and report a finding](https://github.com/vivekiitb2708/media-guard-ai/issues/6) · [Independently reproduce the pinned four-clip experiment](https://github.com/vivekiitb2708/media-guard-ai/issues/2). Honest failures and false-positive reports are welcome.
+
 ## External evaluation — real AI-generated MP4s
 
 [Measured report](docs/external-evaluation.md) · [Raw observations](benchmark/external_results.json) · [Reproduce](benchmark/external.py) · [Human-rating protocol](benchmark/human_eval.py)

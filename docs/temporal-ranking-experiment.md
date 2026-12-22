@@ -37,4 +37,4 @@ Local alternative (Python 3.10+, NumPy, FFmpeg 6+, exact archive and annotation 
 python benchmark/videobench_holdout.py --archive action.zip --annotations temporal_consistency.json --output holdout-results.json
 ```
 
-The frozen protocol is published before the first run. No result is claimed here until the run succeeds.
+The frozen protocol was published before the first run. That run [was stopped during Ubuntu package installation](https://github.com/vivekiitb2708/media-guard-ai/actions/runs/51176040927), before dataset access, training or evaluation. The retry uses the bundled FFmpeg executable from the pinned [imageio-ffmpeg 0.6.0 wheel](https://pypi.org/project/imageio-ffmpeg/0.6.0/), with a five-minute installation bound and a smoke test on the bundled sample. This changes the decoder distribution, not the split, features, model fitting, or comparisons. The actual FFmpeg version is recorded in the result. Differences relative to earlier FFmpeg builds remain a potential reproducibility limitation. No result is claimed until the run succeeds.

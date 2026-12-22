@@ -6,14 +6,22 @@ HZ, WIDTH, HEIGHT, LIMIT = 12, 320, 180, 180
 PROFILES = {"sensitive": 6, "standard": 12, "conservative": 20}
 
 
-def decode(path, count=LIMIT):
-    """Decode a short local MP4. Disallow nested external media references."""
+def decode(path, count=LIMIT, *, native=False):
+    """Decode a short local MP4; optionally avoid fps-filter duplicates.
+
+    Native mode examines at most 180 source frames within the first 15 seconds.
+    Indices are ordinal, not timestamps (especially for variable frame rate).
+    """
     if not 4 <= count <= LIMIT:
         raise ValueError("Invalid sample count")
+    filters = f"scale={WIDTH}:{HEIGHT}:flags=bilinear,format=gray"
+    if not native:
+        filters = f"fps={HZ}," + filters
     args = ["ffmpeg", "-v", "error", "-nostdin", "-xerror", "-protocol_whitelist",
             "file", "-f", "mov", "-enable_drefs", "0", "-threads", "2",
             "-i", str(path), "-map", "0:V:0", "-an", "-sn", "-dn",
-            "-vf", f"fps={HZ},scale={WIDTH}:{HEIGHT}:flags=bilinear,format=gray",
+            "-vf", filters, "-fps_mode", "passthrough",
+            *(["-t", "15"] if native else []),
             "-frames:v", str(count), "-threads", "1", "-f", "rawvideo", "pipe:1"]
     raw = subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                          timeout=30, check=True).stdout
@@ -23,7 +31,7 @@ def decode(path, count=LIMIT):
     return frames
 
 
-def analyze(frames, profile="standard"):
+def analyze(frames, profile="standard", *, hz=HZ):
     """Transition i ends at sample i. Index zero is never scored."""
     if frames.ndim != 3 or len(frames) < 4 or frames.dtype != np.uint8:
         raise ValueError("Expected at least four uint8 grayscale frames")
@@ -42,7 +50,7 @@ def analyze(frames, profile="standard"):
         if run >= 3:
             flicker.update(range(i-2, i+1))
         previous = delta
-    return {"profile": profile, "jump": PROFILES[profile], "hz": HZ,
+    return {"profile": profile, "jump": PROFILES[profile], "hz": hz,
             "samples": len(frames), "repeats": repeats, "flicker": sorted(flicker),
             "consistency": round(100*(1-len(flicker.union(repeats))/len(changes)), 1),
             "meanLumaChanges": changes.round(2).tolist()}

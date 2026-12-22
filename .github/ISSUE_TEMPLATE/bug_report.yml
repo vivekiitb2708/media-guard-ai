@@ -1,0 +1,29 @@
+name: Bug report
+description: Report a scanner, browser, API or report issue
+title: "[Bug] "
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - CLI scanner
+        - Browser
+        - Temporal API
+        - Benchmarks
+        - Reports
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction steps, versions and expected behavior
+      description: Prefer generated or openly licensed clips; do not upload private media.
+    validations:
+      required: true
+  - type: textarea
+    id: observation
+    attributes:
+      label: Observed behavior and logs
+    validations:
+      required: true

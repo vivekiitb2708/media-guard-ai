@@ -1,0 +1,581 @@
+{
+  "schema_version": 1,
+  "evaluation": "unlabeled model-output screening",
+  "source": {
+    "repository": "zai-org/CogVideo",
+    "revision": "7a1af7154511e0ce4e4be8d62faa8c5e5a3532d2",
+    "gallery_provenance": "https://github.com/zai-org/CogVideo/blob/34dd61430eb49d180befbf747f823cf4e54aa6b5/README.md#cogvideox-2b-gallery",
+    "model": "CogVideoX-2B",
+    "clips": [
+      {
+        "id": "toy-ship",
+        "path": "resources/videos/1.mp4",
+        "sha256": "122fa0b48bac71f7661b552546a4d23336eebf2f37fb882d3a64a59e229c2569"
+      },
+      {
+        "id": "forest-drive",
+        "path": "resources/videos/2.mp4",
+        "sha256": "6e738926f262a28b3b9af6573987905457ea82cdcadb0ec04ad9ab134324f5cc"
+      },
+      {
+        "id": "street-artist",
+        "path": "resources/videos/3.mp4",
+        "sha256": "b50ba85a4d40b0431d402c9c526a2e6050c649dad4cb58856c21ce40b54ed7e9"
+      },
+      {
+        "id": "city-closeup",
+        "path": "resources/videos/4.mp4",
+        "sha256": "2ebcc9647b8416472489bc37ce7b141a58c8bed5da9d91790457b89916ff7b26"
+      }
+    ]
+  },
+  "ground_truth": null,
+  "ffmpeg": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+  "numpy": "2.3.5",
+  "clips": [
+    {
+      "id": "toy-ship",
+      "source_path": "resources/videos/1.mp4",
+      "sha256": "122fa0b48bac71f7661b552546a4d23336eebf2f37fb882d3a64a59e229c2569",
+      "metadata": {
+        "width": 720,
+        "height": 480,
+        "avg_frame_rate": "8/1",
+        "nb_frames": "49",
+        "duration_s": 6.125
+      },
+      "sampled": {
+        "sensitive": {
+          "samples": 74,
+          "hz": 12,
+          "repeats": [
+            1,
+            4,
+            7,
+            10,
+            13,
+            16,
+            19,
+            22,
+            25,
+            28,
+            31,
+            34,
+            37,
+            40,
+            43,
+            46,
+            49,
+            52,
+            55,
+            58,
+            61,
+            64,
+            67,
+            70,
+            73
+          ],
+          "flicker": [],
+          "consistency": 65.8
+        },
+        "standard": {
+          "samples": 74,
+          "hz": 12,
+          "repeats": [
+            1,
+            4,
+            7,
+            10,
+            13,
+            16,
+            19,
+            22,
+            25,
+            28,
+            31,
+            34,
+            37,
+            40,
+            43,
+            46,
+            49,
+            52,
+            55,
+            58,
+            61,
+            64,
+            67,
+            70,
+            73
+          ],
+          "flicker": [],
+          "consistency": 65.8
+        },
+        "conservative": {
+          "samples": 74,
+          "hz": 12,
+          "repeats": [
+            1,
+            4,
+            7,
+            10,
+            13,
+            16,
+            19,
+            22,
+            25,
+            28,
+            31,
+            34,
+            37,
+            40,
+            43,
+            46,
+            49,
+            52,
+            55,
+            58,
+            61,
+            64,
+            67,
+            70,
+            73
+          ],
+          "flicker": [],
+          "consistency": 65.8
+        }
+      },
+      "native": {
+        "sensitive": {
+          "samples": 49,
+          "hz": null,
+          "repeats": [],
+          "flicker": [],
+          "consistency": 100.0
+        },
+        "standard": {
+          "samples": 49,
+          "hz": null,
+          "repeats": [],
+          "flicker": [],
+          "consistency": 100.0
+        },
+        "conservative": {
+          "samples": 49,
+          "hz": null,
+          "repeats": [],
+          "flicker": [],
+          "consistency": 100.0
+        }
+      }
+    },
+    {
+      "id": "forest-drive",
+      "source_path": "resources/videos/2.mp4",
+      "sha256": "6e738926f262a28b3b9af6573987905457ea82cdcadb0ec04ad9ab134324f5cc",
+      "metadata": {
+        "width": 720,
+        "height": 480,
+        "avg_frame_rate": "8/1",
+        "nb_frames": "49",
+        "duration_s": 6.125
+      },
+      "sampled": {
+        "sensitive": {
+          "samples": 74,
+          "hz": 12,
+          "repeats": [
+            1,
+            4,
+            7,
+            10,
+            13,
+            16,
+            19,
+            22,
+            25,
+            28,
+            31,
+            34,
+            37,
+            40,
+            43,
+            46,
+            49,
+            52,
+            55,
+            58,
+            61,
+            64,
+            67,
+            70,
+            73
+          ],
+          "flicker": [],
+          "consistency": 65.8
+        },
+        "standard": {
+          "samples": 74,
+          "hz": 12,
+          "repeats": [
+            1,
+            4,
+            7,
+            10,
+            13,
+            16,
+            19,
+            22,
+            25,
+            28,
+            31,
+            34,
+            37,
+            40,
+            43,
+            46,
+            49,
+            52,
+            55,
+            58,
+            61,
+            64,
+            67,
+            70,
+            73
+          ],
+          "flicker": [],
+          "consistency": 65.8
+        },
+        "conservative": {
+          "samples": 74,
+          "hz": 12,
+          "repeats": [
+            1,
+            4,
+            7,
+            10,
+            13,
+            16,
+            19,
+            22,
+            25,
+            28,
+            31,
+            34,
+            37,
+            40,
+            43,
+            46,
+            49,
+            52,
+            55,
+            58,
+            61,
+            64,
+            67,
+            70,
+            73
+          ],
+          "flicker": [],
+          "consistency": 65.8
+        }
+      },
+      "native": {
+        "sensitive": {
+          "samples": 49,
+          "hz": null,
+          "repeats": [],
+          "flicker": [],
+          "consistency": 100.0
+        },
+        "standard": {
+          "samples": 49,
+          "hz": null,
+          "repeats": [],
+          "flicker": [],
+          "consistency": 100.0
+        },
+        "conservative": {
+          "samples": 49,
+          "hz": null,
+          "repeats": [],
+          "flicker": [],
+          "consistency": 100.0
+        }
+      }
+    },
+    {
+      "id": "street-artist",
+      "source_path": "resources/videos/3.mp4",
+      "sha256": "b50ba85a4d40b0431d402c9c526a2e6050c649dad4cb58856c21ce40b54ed7e9",
+      "metadata": {
+        "width": 720,
+        "height": 480,
+        "avg_frame_rate": "8/1",
+        "nb_frames": "49",
+        "duration_s": 6.125
+      },
+      "sampled": {
+        "sensitive": {
+          "samples": 74,
+          "hz": 12,
+          "repeats": [
+            1,
+            4,
+            7,
+            10,
+            13,
+            16,
+            19,
+            22,
+            25,
+            28,
+            31,
+            34,
+            37,
+            40,
+            43,
+            46,
+            49,
+            52,
+            55,
+            58,
+            61,
+            64,
+            67,
+            70,
+            73
+          ],
+          "flicker": [],
+          "consistency": 65.8
+        },
+        "standard": {
+          "samples": 74,
+          "hz": 12,
+          "repeats": [
+            1,
+            4,
+            7,
+            10,
+            13,
+            16,
+            19,
+            22,
+            25,
+            28,
+            31,
+            34,
+            37,
+            40,
+            43,
+            46,
+            49,
+            52,
+            55,
+            58,
+            61,
+            64,
+            67,
+            70,
+            73
+          ],
+          "flicker": [],
+          "consistency": 65.8
+        },
+        "conservative": {
+          "samples": 74,
+          "hz": 12,
+          "repeats": [
+            1,
+            4,
+            7,
+            10,
+            13,
+            16,
+            19,
+            22,
+            25,
+            28,
+            31,
+            34,
+            37,
+            40,
+            43,
+            46,
+            49,
+            52,
+            55,
+            58,
+            61,
+            64,
+            67,
+            70,
+            73
+          ],
+          "flicker": [],
+          "consistency": 65.8
+        }
+      },
+      "native": {
+        "sensitive": {
+          "samples": 49,
+          "hz": null,
+          "repeats": [],
+          "flicker": [],
+          "consistency": 100.0
+        },
+        "standard": {
+          "samples": 49,
+          "hz": null,
+          "repeats": [],
+          "flicker": [],
+          "consistency": 100.0
+        },
+        "conservative": {
+          "samples": 49,
+          "hz": null,
+          "repeats": [],
+          "flicker": [],
+          "consistency": 100.0
+        }
+      }
+    },
+    {
+      "id": "city-closeup",
+      "source_path": "resources/videos/4.mp4",
+      "sha256": "2ebcc9647b8416472489bc37ce7b141a58c8bed5da9d91790457b89916ff7b26",
+      "metadata": {
+        "width": 720,
+        "height": 480,
+        "avg_frame_rate": "8/1",
+        "nb_frames": "49",
+        "duration_s": 6.125
+      },
+      "sampled": {
+        "sensitive": {
+          "samples": 74,
+          "hz": 12,
+          "repeats": [
+            1,
+            4,
+            7,
+            10,
+            13,
+            16,
+            19,
+            22,
+            25,
+            28,
+            31,
+            34,
+            37,
+            40,
+            43,
+            46,
+            49,
+            52,
+            55,
+            58,
+            61,
+            64,
+            67,
+            70,
+            73
+          ],
+          "flicker": [],
+          "consistency": 65.8
+        },
+        "standard": {
+          "samples": 74,
+          "hz": 12,
+          "repeats": [
+            1,
+            4,
+            7,
+            10,
+            13,
+            16,
+            19,
+            22,
+            25,
+            28,
+            31,
+            34,
+            37,
+            40,
+            43,
+            46,
+            49,
+            52,
+            55,
+            58,
+            61,
+            64,
+            67,
+            70,
+            73
+          ],
+          "flicker": [],
+          "consistency": 65.8
+        },
+        "conservative": {
+          "samples": 74,
+          "hz": 12,
+          "repeats": [
+            1,
+            4,
+            7,
+            10,
+            13,
+            16,
+            19,
+            22,
+            25,
+            28,
+            31,
+            34,
+            37,
+            40,
+            43,
+            46,
+            49,
+            52,
+            55,
+            58,
+            61,
+            64,
+            67,
+            70,
+            73
+          ],
+          "flicker": [],
+          "consistency": 65.8
+        }
+      },
+      "native": {
+        "sensitive": {
+          "samples": 49,
+          "hz": null,
+          "repeats": [],
+          "flicker": [],
+          "consistency": 100.0
+        },
+        "standard": {
+          "samples": 49,
+          "hz": null,
+          "repeats": [],
+          "flicker": [],
+          "consistency": 100.0
+        },
+        "conservative": {
+          "samples": 49,
+          "hz": null,
+          "repeats": [],
+          "flicker": [],
+          "consistency": 100.0
+        }
+      }
+    }
+  ]
+}

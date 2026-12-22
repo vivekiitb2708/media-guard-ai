@@ -1,0 +1,58 @@
+# External evaluation: real model outputs and independent labels
+
+## Track A — observed screening on actual generated videos
+
+The [CogVideoX-2B release gallery](https://github.com/zai-org/CogVideo/blob/34dd61430eb49d180befbf747f823cf4e54aa6b5/README.md#cogvideox-2b-gallery) contains four corresponding numbered clips in the official [source repository](https://github.com/zai-org/CogVideo/tree/7a1af7154511e0ce4e4be8d62faa8c5e5a3532d2/resources/videos). We evaluated all four unmodified MP4s, each 720 × 480, 6.125 seconds and 49 frames at 8 fps. Exact source revisions and SHA-256 digests are in [external_sources.json](../benchmark/external_sources.json). Original clips are not committed here.
+
+### Observations
+
+| Clip | 12 Hz exact repeats / transitions | Native exact repeats / transitions | Native flicker flags (standard) |
+| --- | ---: | ---: | ---: |
+| Toy ship | 25 / 73 | 0 / 48 | 0 |
+| Forest drive | 25 / 73 | 0 / 48 | 0 |
+| Street artist | 25 / 73 | 0 / 48 | 0 |
+| City closeup | 25 / 73 | 0 / 48 | 0 |
+| Total | 100 / 292 | 0 / 192 | 0 |
+
+The 12 Hz sampler repeats decoded frames to fill time positions in an 8 fps source, giving each clip an apparent consistency of 65.8%. Native-cadence screening returns 100% for these narrow signals. This is evidence of a **sampling confound**, not proof that the videos are perfect. None of these model examples has independent event labels in this track; do not calculate precision, recall, or defect accuracy from these results. Curated outputs from one model are not representative of an industry-wide population.
+
+Native mode avoids the FFmpeg fps filter and inspects at most the first 180 frames within 15 seconds. It reports ordinal transition indices and no fixed Hz; for variable frame rate, obtain timestamps separately. Downscaling and compression still affect exact comparisons. Different sample cadences also change flicker sensitivity; do not compare consistency across cadences as a quality ranking.
+
+[Raw measured results](../benchmark/external_results.json) include exact repeat/flicker transition indices for all three profiles, decoder and NumPy versions, checksums, and metadata.
+
+### Reproduce
+
+Requires Python 3.10+, NumPy and FFmpeg 6+. Downloads only the four pinned upstream clips into temporary storage and validates every SHA-256 before decoding.
+
+```bash
+python -m pip install .
+python benchmark/external.py --download --output external-run.json
+```
+
+Alternatively, place the four original numbered MP4s in a local directory and run:
+
+```bash
+python benchmark/external.py --media-dir external-media --output external-run.json
+```
+
+The [AI output screening workflow](../.github/workflows/external.yml) uploads a fresh run and tests the cadence regression. Decoder-dependent differences are reported explicitly.
+
+## Track B — independent human ratings (protocol, results not yet measured)
+
+[Video-Bench](https://github.com/Video-Bench/Video-Bench) publishes independently collected human ratings of actual outputs from multiple video generation models. The pinned temporal-consistency file has 234 items and 1,638 distinct clips across seven models, with nonzero ratings from 1 to 5. It also contains 35 zeros across five complete rater slots (every model in the same slot is zero). We explicitly interpret those slots as missing and exclude them from rating means, reporting the exclusion count. A partial-zero slot or an item without any nonzero scores fails validation. This is an analysis assumption, not a verified statement of the upstream labeling policy. Download the [pinned annotation JSON](https://github.com/Video-Bench/Video-Bench/blob/d40b917c4238011aea27d24f85b1e3bf996715bd/data/human_anno/temporal_consistency.json). The separately hosted [video dataset](https://huggingface.co/datasets/Video-Bench/Video-Bench_videos) is gated and requires acceptance of the provider's terms. Do not work around its access controls.
+
+After obtaining authorized copies, extract the relevant files locally (paths such as action/model/clip.mp4 must match the JSON relative to the video directory). The evaluator validates the pinned annotation blob and fails on missing media or malformed labels, rather than dropping difficult cases.
+
+```bash
+python benchmark/human_eval.py --annotations temporal_consistency.json --media-dir /path/to/video-root --limit-items 10 --output human-results.json
+```
+
+Omit --limit-items for the complete annotation set. The pilot takes the first ten annotation items, includes every model in each, and fixes the standard profile in advance. For each clip it reports the mean human rating, number of ratings, source SHA-256, native sample count, and three scores: consistency, fraction of non-flickering transitions, and fraction of non-repeated transitions.
+
+The primary metric is **within-item pairwise rank agreement**: compare every pair of models for the same annotation item, exclude tied human means, and assign half credit to tied detector scores. A constant predictor scores 0.5; report exact denominator, correct/wrong/tied counts, and human ties. Human temporal consistency is broader than global luminance changes and exact repeats, so agreement is an exploratory proxy rather than event-level detection accuracy. Do not tune on the evaluation set or claim independent replication until someone reruns it.
+
+The adapter and scoring tests have been implemented, but the gated videos have not been obtained and no human-alignment score is published yet. See [THIRD_PARTY.md](../THIRD_PARTY.md) for dataset attribution.
+
+## Next milestone
+
+Run Track B with authorized media; publish the result JSON (without original videos), compare against the fixed baseline, invite an independent replication, and report misses and disagreements rather than optimizing for a headline score.

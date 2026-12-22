@@ -11,7 +11,7 @@ Compare two exports of the same edit, aligned at time zero. Record durations, re
 3. Flag all transitions in runs of at least three alternating changes in frame mean brightness with absolute magnitude ≥ 12 on a 0–255 scale. A single scene cut or isolated flash is insufficient.
 4. Consistency = 100 × (1 − flagged transitions / total transitions), rounded to one decimal. A flag at index i compares samples i−1 and i, ending at i/12 seconds. Array entry i−1 in meanLumaChanges holds the signed change rounded to two decimals. Detection uses full precision.
 
-Compare flags on matching content. Low motion, title cards, repeated cuts, lighting changes and sampling aliasing can mislead. This diagnostic cannot infer AI origin or measure overall visual fidelity, semantic continuity, lip sync or flash safety. For short duplicate frames, use the full Python scanner's grayscale repeat check.
+Compare flags on matching content. Low motion, title cards, repeated cuts, lighting changes and sampling aliasing can mislead. Specifically, sampling above the source frame rate produces duplicate samples even when the source has no duplicate frames. Use the Python local API native-cadence option for a separate ordinal-frame diagnostic; see [external evaluation](external-evaluation.md). This diagnostic cannot infer AI origin or measure overall visual fidelity, semantic continuity, lip sync or flash safety. For short duplicate frames, use the full Python scanner's grayscale repeat check.
 
 ## Reproducible benchmark
 

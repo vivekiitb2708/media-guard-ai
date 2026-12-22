@@ -43,3 +43,5 @@ python benchmark/run.py
 ```
 
 Inspect results.json. The camera workflow runs on benchmark changes or manual dispatch, uploads fresh results, and checks the per-case observations against the published snapshot. Investigate decoder or source changes before replacing a snapshot.
+
+For unmodified AI-generated outputs and a separately defined independent human-rating protocol, see [external evaluation](external-evaluation.md). Do not combine the results with the controlled camera leaderboard.

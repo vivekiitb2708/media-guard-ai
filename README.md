@@ -17,7 +17,7 @@
 
 [Measured report](docs/external-evaluation.md) · [Raw observations](benchmark/external_results.json) · [Reproduce](benchmark/external.py) · [Human-rating protocol](benchmark/human_eval.py)
 
-Four original CogVideoX-2B gallery exports reveal a sampling confound: 12 Hz sampling created 100 repeated transitions across 292 transitions in 8 fps videos; native-cadence analysis found zero exact repeats across 192 transitions. These are observed signals, **not labeled accuracy or proof of perfect quality**. The local temporal API now exposes native cadence. The independent Video-Bench human-rating adapter is implemented, with a manually triggered [70-clip pilot](.github/workflows/videobench.yml) for authorized dataset access. No alignment score has been published yet. [Run instructions](docs/external-evaluation.md#authorized-pilot-run).
+Four original CogVideoX-2B gallery exports reveal a sampling confound: 12 Hz sampling created 100 repeated transitions across 292 transitions in 8 fps videos; native-cadence analysis found zero exact repeats across 192 transitions. These are observed signals, **not labeled accuracy or proof of perfect quality**. The local temporal API now exposes native cadence. **Independent human-rating pilot:** on 70 Video-Bench clips across seven models, all 192 non-tied human comparisons were detector ties; pairwise agreement was 50% (the constant baseline). All clips received the same narrow temporal score, despite mean human ratings spanning 1.5–5.0. This is a negative result: repeat/flicker screening alone does not rank broad temporal quality in this pilot. [Raw result](benchmark/videobench_pilot_results.json) · [Successful workflow](https://github.com/vivekiitb2708/media-guard-ai/actions/runs/51173596431) · [Method and limitations](docs/external-evaluation.md#track-b--independent-human-ratings).
 
 ## Camera benchmark · 0.7.0 and local API · 0.8.0
 
@@ -144,7 +144,7 @@ flowchart TD
   F --> H["Pipeline exit status"]
 ```
 
-The scanner uses deterministic rules. It does not run a trained model, measure lip sync, detect every form of corruption or judge creative intent. The AI evaluation use case is testing generated media workflows against known faults. Development has used AI assistance; the [engineering review checklist](docs/engineering-review.md) supports independent understanding, debugging and extension. Controlled results measure injected faults; external results measure unmodified model outputs without human labels. No production accuracy claim.
+The scanner uses deterministic rules. It does not run a trained model, measure lip sync, detect every form of corruption or judge creative intent. The AI evaluation use case is testing generated media workflows against known faults. Development has used AI assistance; the [engineering review checklist](docs/engineering-review.md) supports independent understanding, debugging and extension. Controlled results measure injected faults; the CogVideoX screening measures unlabeled original outputs, and the Video-Bench pilot compares narrow screening signals with independent human temporal-quality ratings. The pilot is negative, not a production accuracy claim.
 
 ## Verification
 

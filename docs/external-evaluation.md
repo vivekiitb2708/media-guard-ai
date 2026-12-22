@@ -37,7 +37,7 @@ python benchmark/external.py --media-dir external-media --output external-run.js
 
 The [AI output screening workflow](../.github/workflows/external.yml) uploads a fresh run and tests the cadence regression. Decoder-dependent differences are reported explicitly.
 
-## Track B — independent human ratings (protocol, results not yet measured)
+## Track B — independent human ratings
 
 [Video-Bench](https://github.com/Video-Bench/Video-Bench) publishes independently collected human ratings of actual outputs from multiple video generation models. The pinned temporal-consistency file has 234 items and 1,638 distinct clips across seven models, with nonzero ratings from 1 to 5. It also contains 35 zeros across five complete rater slots (every model in the same slot is zero). We explicitly interpret those slots as missing and exclude them from rating means, reporting the exclusion count. A partial-zero slot or an item without any nonzero scores fails validation. This is an analysis assumption, not a verified statement of the upstream labeling policy. Download the [pinned annotation JSON](https://github.com/Video-Bench/Video-Bench/blob/d40b917c4238011aea27d24f85b1e3bf996715bd/data/human_anno/temporal_consistency.json). The separately hosted [video dataset](https://huggingface.co/datasets/Video-Bench/Video-Bench_videos) is gated and requires acceptance of the provider's terms. Do not work around its access controls.
 
@@ -51,14 +51,28 @@ Omit --limit-items for the complete annotation set. The pilot takes the first te
 
 The primary metric is **within-item pairwise rank agreement**: compare every pair of models for the same annotation item, exclude tied human means, and assign half credit to tied detector scores. A constant predictor scores 0.5; report exact denominator, correct/wrong/tied counts, and human ties. Human temporal consistency is broader than global luminance changes and exact repeats, so agreement is an exploratory proxy rather than event-level detection accuracy. Do not tune on the evaluation set or claim independent replication until someone reruns it.
 
-The adapter and scoring tests have been implemented, but no human-alignment score is published yet. See [THIRD_PARTY.md](../THIRD_PARTY.md) for dataset attribution.
+### Measured pilot result (2026-12-23 IST)
+
+The [successful GitHub Actions run #1](https://github.com/vivekiitb2708/media-guard-ai/actions/runs/51173596431) evaluated the fixed first ten annotation items (70 distinct videos, seven models) at commit `8ef306fe8e35c6a00e1d0df24706f9da73b9be19`. It completed the authorized download, extraction, decoding and result upload. The [raw result snapshot](../benchmark/videobench_pilot_results.json) is the exact JSON from the workflow artifact; no original clips are redistributed.
+
+| Screening signal (higher is better) | Correct | Wrong | Detector ties | Pairwise agreement | Constant baseline |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Consistency | 0 | 0 | 192 | 0.50 | 0.50 |
+| Non-flicker fraction | 0 | 0 | 192 | 0.50 | 0.50 |
+| Non-repeat fraction | 0 | 0 | 192 | 0.50 | 0.50 |
+
+There are 210 possible within-item model pairs; 18 tied human means were excluded, leaving 192 per metric. Every detector score tied: consistency was 100 for all 70, and the two fractions were 1.0 for all 70. Human mean ratings ranged from 1.5 to 5.0 (22 distinct values). Of 280 source ratings, 14 zeros in two complete rater slots were excluded under the pre-specified missing-value assumption, leaving 266 ratings. Native decoding returned 16–180 samples per clip.
+
+**Interpretation:** this is a negative result, not 50% event-level detection accuracy. Half credit for ties makes a predictor with no discriminatory power score 0.50. No predictor distinguished any of the 192 non-tied human comparisons. Exact repeated frames and abrupt global brightness changes are narrow signals; human temporal consistency also involves motion smoothness, plausible dynamics, stable objects and other phenomena not measured here. The native first-15-second / 180-frame cap and downsampling limit coverage. The first ten items include repeated generations of four action prompts, so this sequential pilot is small, clustered and not representative of all Video-Bench or all AI videos. We did not tune thresholds on these results.
+
+**Verification and provenance:** artifact ZIP SHA-256 `04aa1da6f42e36cf9aa512fd513dffc007c6fcc3bf8442ce689bbd8015e28e52`; exact result JSON SHA-256 `984ebfa1a368a6e1d1abe415c0f0996c2e72b344296ec0f9c7a62d9917f03d5d`; archive SHA-256 and individual source clip checksums are inside the JSON. The published result was checked against the pinned annotation digest, all 70 unique paths, each mean and count, and a recomputation of the pairwise statistics. This verifies the produced artifact, not independent replication by an external team. See [THIRD_PARTY.md](../THIRD_PARTY.md) for dataset attribution.
 
 ### Authorized pilot run
 
 The [manual GitHub Actions workflow](../.github/workflows/videobench.yml) uses the fixed first 10 annotation items (70 original clips, seven models). All 234 temporal-consistency items reference the action category, so it needs only the approximately 3.02 GB `action.zip` archive at the [pinned dataset revision](https://huggingface.co/datasets/Video-Bench/Video-Bench_videos/tree/9000d1e14055106c8b8383c59e48da3d31648225), not the full dataset. Access is restricted to users who accept the dataset access conditions. The workflow is not triggered by pull requests, and only runs on the main branch.
 
 1. Ask for access to the dataset while signed in to Hugging Face.
-2. Create a short-lived fine-grained read-only [Hugging Face access token](https://huggingface.co/settings/tokens) with read access to public gated repositories you have already been granted access to. Do not enable write access or unrelated permissions.
+2. Create a short-lived fine-grained read-only [Hugging Face access token](https://huggingface.co/settings/tokens) restricted to read contents of the selected `Video-Bench/Video-Bench_videos` dataset. Do not enable write access or unrelated permissions.
 3. In the GitHub repository, go to **Settings → Secrets and variables → Actions → New repository secret**, name the secret `HF_TOKEN`, and enter the token directly there. Never put it in chat, source, logs, a commit, or an artifact. Revoke it after completing the pilot if no longer needed. Tokens must be managed by the authorized account owner.
 4. Open **Actions → Video-Bench human-rating pilot → Run workflow** on main. The temporary runner downloads the pinned archive and annotations, extracts only the selected MP4s, and runs the native-cadence standard profile. The token is available only in the download step. The uploaded artifact is `human-results.json`, not the archive or clips. Review the public artifact's derived metrics and metadata before promoting it to the repository.
 
@@ -68,8 +82,8 @@ Alternatively, download the two pinned inputs using your own authorized account,
 python benchmark/videobench_pilot.py --archive action.zip --annotations temporal_consistency.json --output human-results.json
 ```
 
-The extractor accepts archive member paths with or without the leading `action/` folder, rejects missing, ambiguous and oversized members, and never executes or deserializes any archive content as Python. The output includes the archive SHA-256 and clip checksums. The archive structure and gated download have not been verified by a completed pilot yet; a failure is not a scored result. Do not redistribute original gated media.
+The extractor accepts archive member paths with or without the leading `action/` folder, rejects missing, ambiguous and oversized members, and never executes or deserializes any archive content as Python. The output includes the archive SHA-256 and clip checksums. The pinned archive structure and gated download were verified in the successful pilot run; a failed future run is not a scored result. Do not redistribute original gated media.
 
 ## Next milestone
 
-Run Track B with authorized media; publish the result JSON (without original videos), compare against the fixed baseline, invite an independent replication, and report misses and disagreements rather than optimizing for a headline score.
+Invite independent replication of both tracks. For a future broader temporal-quality model, define candidate features (e.g., motion-compensated temporal errors or semantic consistency), explicitly split by prompt rather than randomly splitting clips, develop only on the designated training prompts, and evaluate on untouched prompts. Retain the constant baseline and the original pilot result; never tune or repeatedly select a model on the final test set. Separately commission independent event-level defect labels for precision/recall validation of the narrow QA detector.

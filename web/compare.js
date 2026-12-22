@@ -54,6 +54,19 @@ function inject(frames,i) {
     for(let c=0;c<3;c++) copy.data[j+c]+=70;
   return copy;
 }
+// Independent browser seeks can land on different frames near a boundary.
+// Share one decode only when the complete input bytes match.
+async function sameBytes(a,b,signal) {
+  if(a.size!==b.size) return false;
+  const block=1024*1024;
+  for(let pos=0;pos<a.size;pos+=block) {
+    signal.throwIfAborted();
+    const [x,y]=await Promise.all([a,b].map(async f=>
+      new Uint8Array(await f.slice(pos,pos+block).arrayBuffer())));
+    if(x.length!==y.length || x.some((byte,i)=>byte!==y[i])) return false;
+  }
+  return true;
+}
 async function run(sample) {
   if(job) return;
   const files=['before','after'].map(id=>el(id).files[0]);
@@ -70,7 +83,8 @@ async function run(sample) {
   controls.forEach(id=>el(id).disabled=true);
   put('state','Opening videos…');
   try {
-    for(const file of sample?[null]:files) {
+    const identical=!sample && await sameBytes(...files,signal);
+    for(const file of sample?[null]:identical?[files[0]]:files) {
       const video=document.createElement('video');
       videos.push(video);
       video.muted=true;
@@ -101,15 +115,16 @@ async function run(sample) {
         images[k].push(ctx.getImageData(0,0,320,180));
       }
       if(sample) images[1].push(inject(images[1],i));
+      if(identical) images[1].push(images[0][i]);
       put('state','Sampling '+(i+1)+' / '+n);
     }
-    report={version:'0.6.0',sample,hz,width:320,height:180,jump:Temporal.jump,
+    report={version:'0.7.0',sample,identical,hz,width:320,height:180,jump:Temporal.jump,
       clips:images.map((frames,k)=>({
         name:sample?(k?'Ribbon + injected faults':'Ribbon reference'):files[k].name,
-        duration:videos[sample?0:k].duration,...analyze(frames.map(f=>luma(f.data)))
+        duration:videos[(sample||identical)?0:k].duration,...analyze(frames.map(f=>luma(f.data)))
       }))};
     render();
-    put('state',(sample?'Synthetic example':'Local comparison')+' · '+n+' samples per clip · '+(n/hz).toFixed(2)+' s analyzed from the start.');
+    put('state',(sample?'Synthetic example':identical?'Local comparison · identical files':'Local comparison')+' · '+n+' samples per clip · '+(n/hz).toFixed(2)+' s analyzed from the start.');
   } catch(err) {
     images=report=null;
     put('state',signal.aborted?'Comparison cancelled.':err.message==='short'?

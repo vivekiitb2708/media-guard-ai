@@ -119,7 +119,15 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         page.click("#save")
     result=json.loads(Path(export.value.path()).read_text())
     left,right=result["clips"]
-    assert left==right and left["samples"]==96
+    assert result["identical"] and left==right and left["samples"]==96
+    # An extra valid MP4 free box forces separate decoder paths.
+    other=Path(folder)/"other.mp4"
+    other.write_bytes((root/"web/ribbon.mp4").read_bytes()+bytes([0,0,0,8])+b"free")
+    page.locator("#after").set_input_files(other)
+    page.click("#run")
+    page.get_by_text("other.mp4",exact=True).wait_for()
+    assert "identical files" not in page.locator("#state").inner_text()
+    assert local_requests([]),requests
     assert left["repeats"] and not result["sample"]
     page.click("#demo")
     page.click("#stop")

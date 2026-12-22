@@ -24,6 +24,9 @@ def download(name, destination):
         while chunk := response.read(1024*1024):
             digest.update(chunk)
             out.write(chunk)
+    expected = json.loads((HERE / "checksums.json").read_text())
+    if digest.hexdigest() != expected[name]:
+        raise ValueError(f"Unexpected source bytes for {name}")
     return digest.hexdigest()
 
 
@@ -44,6 +47,15 @@ def cases(base):
     fade = base.copy()
     fade[12:] = np.minimum(255, fade[12:].astype(int)+40)
     yield "step", fade, [], []
+    # Editorial alternation is intentional even when it resembles an artifact.
+    edit = base.copy()
+    edit[5:12:2] = np.minimum(255, edit[5:12:2].astype(int)+10)
+    yield "intentional-edit", edit, [], []
+    noisy = base.copy()
+    for i in range(14, 19):
+        noisy[i] = base[13]
+        noisy[i, 0, i] ^= 1
+    yield "noisy-hold", noisy, [], list(range(14, 19))
 
 
 def score(rows, profile, kinds):

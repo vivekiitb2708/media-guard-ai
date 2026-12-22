@@ -6,6 +6,7 @@ authors:
   - family-names: Verma
     given-names: Vivek Kumar
 version: 0.8.0
+doi: "10.5281/zenodo.25542958"
 license: MIT
 repository-code: "https://github.com/vivekiitb2708/media-guard-ai"
 keywords:

@@ -2,6 +2,7 @@
 
 [![Media checks](https://github.com/vivekiitb2708/media-guard-ai/actions/workflows/tests.yml/badge.svg)](https://github.com/vivekiitb2708/media-guard-ai/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![DOI: v0.8.0](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25542958-blue)](https://doi.org/10.5281/zenodo.25542958)
 [![AI output screening](https://github.com/vivekiitb2708/media-guard-ai/actions/workflows/external.yml/badge.svg)](https://github.com/vivekiitb2708/media-guard-ai/actions/workflows/external.yml)
 ![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-164562)
 ![Processing](https://img.shields.io/badge/FFmpeg-local-087460)
@@ -16,7 +17,7 @@
 
 [Measured report](docs/external-evaluation.md) · [Raw observations](benchmark/external_results.json) · [Reproduce](benchmark/external.py) · [Human-rating protocol](benchmark/human_eval.py)
 
-Four original CogVideoX-2B gallery exports reveal a sampling confound: 12 Hz sampling created 100 repeated transitions across 292 transitions in 8 fps videos; native-cadence analysis found zero exact repeats across 192 transitions. These are observed signals, **not labeled accuracy or proof of perfect quality**. The local temporal API now exposes native cadence. The independent Video-Bench human-rating adapter is implemented; its gated media evaluation has not yet been run.
+Four original CogVideoX-2B gallery exports reveal a sampling confound: 12 Hz sampling created 100 repeated transitions across 292 transitions in 8 fps videos; native-cadence analysis found zero exact repeats across 192 transitions. These are observed signals, **not labeled accuracy or proof of perfect quality**. The local temporal API now exposes native cadence. The independent Video-Bench human-rating adapter is implemented, with a manually triggered [70-clip pilot](.github/workflows/videobench.yml) for authorized dataset access. No alignment score has been published yet. [Run instructions](docs/external-evaluation.md#authorized-pilot-run).
 
 ## Camera benchmark · 0.7.0 and local API · 0.8.0
 

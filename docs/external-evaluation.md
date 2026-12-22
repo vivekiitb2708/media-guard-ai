@@ -51,7 +51,24 @@ Omit --limit-items for the complete annotation set. The pilot takes the first te
 
 The primary metric is **within-item pairwise rank agreement**: compare every pair of models for the same annotation item, exclude tied human means, and assign half credit to tied detector scores. A constant predictor scores 0.5; report exact denominator, correct/wrong/tied counts, and human ties. Human temporal consistency is broader than global luminance changes and exact repeats, so agreement is an exploratory proxy rather than event-level detection accuracy. Do not tune on the evaluation set or claim independent replication until someone reruns it.
 
-The adapter and scoring tests have been implemented, but the gated videos have not been obtained and no human-alignment score is published yet. See [THIRD_PARTY.md](../THIRD_PARTY.md) for dataset attribution.
+The adapter and scoring tests have been implemented, but no human-alignment score is published yet. See [THIRD_PARTY.md](../THIRD_PARTY.md) for dataset attribution.
+
+### Authorized pilot run
+
+The [manual GitHub Actions workflow](../.github/workflows/videobench.yml) uses the fixed first 10 annotation items (70 original clips, seven models). All 234 temporal-consistency items reference the action category, so it needs only the approximately 3.02 GB `action.zip` archive at the [pinned dataset revision](https://huggingface.co/datasets/Video-Bench/Video-Bench_videos/tree/9000d1e14055106c8b8383c59e48da3d31648225), not the full dataset. Access is restricted to users who accept the dataset access conditions. The workflow is not triggered by pull requests, and only runs on the main branch.
+
+1. Ask for access to the dataset while signed in to Hugging Face.
+2. Create a short-lived fine-grained read-only [Hugging Face access token](https://huggingface.co/settings/tokens) with read access to public gated repositories you have already been granted access to. Do not enable write access or unrelated permissions.
+3. In the GitHub repository, go to **Settings → Secrets and variables → Actions → New repository secret**, name the secret `HF_TOKEN`, and enter the token directly there. Never put it in chat, source, logs, a commit, or an artifact. Revoke it after completing the pilot if no longer needed. Tokens must be managed by the authorized account owner.
+4. Open **Actions → Video-Bench human-rating pilot → Run workflow** on main. The temporary runner downloads the pinned archive and annotations, extracts only the selected MP4s, and runs the native-cadence standard profile. The token is available only in the download step. The uploaded artifact is `human-results.json`, not the archive or clips. Review the public artifact's derived metrics and metadata before promoting it to the repository.
+
+Alternatively, download the two pinned inputs using your own authorized account, then run locally:
+
+```bash
+python benchmark/videobench_pilot.py --archive action.zip --annotations temporal_consistency.json --output human-results.json
+```
+
+The extractor accepts archive member paths with or without the leading `action/` folder, rejects missing, ambiguous and oversized members, and never executes or deserializes any archive content as Python. The output includes the archive SHA-256 and clip checksums. The archive structure and gated download have not been verified by a completed pilot yet; a failure is not a scored result. Do not redistribute original gated media.
 
 ## Next milestone
 

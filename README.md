@@ -6,9 +6,15 @@
 
 **Check a batch of media exports before delivery.** Drop short videos or audio into the browser to review black frames, freezes and audio faults. Select a finding to replay it, then download a PDF or JSON report. The full Python scanner adds picture quality, loudness and delivery checks.
 
-**[Open MediaGuard ↗](https://vivekiitb2708.github.io/media-guard-ai/?v=060)** · [Sample PDF](docs/sample-review.pdf) · [JSON](web/demo.json) · [Evaluation tasks](docs/evaluation.md) · [Implementation](mediaguard.py)
+**[Open MediaGuard ↗](https://vivekiitb2708.github.io/media-guard-ai/?v=070)** · [Sample PDF](docs/sample-review.pdf) · [JSON](web/demo.json) · [Evaluation tasks](docs/evaluation.md) · [Implementation](mediaguard.py)
 
 [![Moving blue and violet ribbons from the eight-second test clip](web/poster.jpg)](https://vivekiitb2708.github.io/media-guard-ai/)
+
+## Camera benchmark and local API · 0.7.0
+
+[Explore results](https://vivekiitb2708.github.io/media-guard-ai/benchmark.html) · [Technical report](docs/benchmark.md) · [Run the API](docs/api.md) · [Raw JSON](web/benchmark.json)
+
+Five CC0 camera clips support 50 controlled cases. The standard profile missed 65 of 175 positive transition labels. The sensitive profile missed 25 but raised 40 false alarms. Both had 97.2% accuracy. Compare precision and recall before choosing a threshold. These results measure injected defects on decoded frames. Real AI video accuracy remains unmeasured.
 
 ## Compare video exports · 0.6.0
 
@@ -43,7 +49,7 @@ These measurements come from [the included MP4](web/ribbon.mp4). Six synthetic f
 
 ## Video inspection · 0.3.0
 
-Choose **visual-check.mkv** in the [dashboard](https://vivekiitb2708.github.io/media-guard-ai/?v=060). Switch between the blur, noise and block edge examples to see the same target under each condition.
+Choose **visual-check.mkv** in the [dashboard](https://vivekiitb2708.github.io/media-guard-ai/?v=070). Switch between the blur, noise and block edge examples to see the same target under each condition.
 
 | Clean | Blur | Noise | Block edges |
 | --- | --- | --- | --- |

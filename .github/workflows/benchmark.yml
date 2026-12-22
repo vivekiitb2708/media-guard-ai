@@ -24,3 +24,14 @@ jobs:
         with:
           name: camera-benchmark
           path: results.json
+      - name: Compare measurements to published snapshot
+        run: |
+          python - <<'PYTHON'
+          import json
+          from pathlib import Path
+          reference = json.loads(Path("web/benchmark.json").read_text())
+          actual = json.loads(Path("results.json").read_text())
+          for key in ("rows", "leaderboard", "sha256", "source"):
+              if reference[key] != actual[key]:
+                  raise SystemExit(f"Review benchmark drift in {key} before publication")
+          PYTHON

@@ -124,6 +124,16 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     page.click("#demo")
     page.click("#stop")
     page.get_by_text("Comparison cancelled.").wait_for()
+    page.goto(origin+"benchmark.html")
+    page.get_by_text("50 cases",exact=False).wait_for()
+    assert page.locator("#ranking tr").count()==3
+    assert page.locator("#cases tr").count()==10
+    assert "82.2%" in page.locator("#ranking").inner_text()
+    page.select_option("#metric","flicker")
+    page.select_option("#profile","sensitive")
+    assert "85.7%" in page.locator("#ranking").inner_text()
+    assert page.locator("#cases tr").nth(8).locator("td").last.inner_text()=="40"
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert not errors, errors
     browser.close()
 server.shutdown()

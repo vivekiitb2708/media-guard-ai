@@ -136,3 +136,12 @@ header .wrap{flex-wrap:wrap}
 #seek{cursor:ew-resize}
 #jumps{max-height:150px;overflow:auto}
 .lab button:disabled{opacity:.6;cursor:wait}
+header nav,.boardHead{flex-wrap:wrap}
+.lab select{font:inherit;padding:7px;border-radius:6px;border:1px solid #aac1c3;background:white;color:#164c49}
+.scroll{overflow:auto;margin:16px 0}
+.lab table{border-collapse:collapse;width:100%;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lab td,.lab th{padding:11px;text-align:right;border-bottom:1px solid #dae4ea}
+.lab th{background:#112d40;color:white;font-size:13px}
+.lab td:first-child,.lab th:first-child{text-align:left;text-transform:capitalize}
+.lab tbody tr:hover,#ranking tr:first-child{background:#e4f8ef}
+.boardHead{margin-bottom:12px}

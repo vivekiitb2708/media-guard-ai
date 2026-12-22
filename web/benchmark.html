@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MediaGuard AI · Camera benchmark</title>
+<meta name="description" content="Compare temporal detection profiles on controlled camera footage.">
+<link rel="stylesheet" href="style.css?v=070">
+<script defer src="benchmark.js?v=070"></script>
+</head><body>
+<header><div class="wrap flex">
+<a class="brand" href="./"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#68edc0"/><path stroke="#102636" stroke-width="2.5" stroke-linecap="round" d="M6 16h3l3-8 5 16 3-12 3 4h3"/></svg>MediaGuard <b>AI</b></a>
+<nav><a href="./?v=070">Quick scan</a><a href="compare.html">Compare videos</a></nav></div></header>
+<main class="wrap lab">
+<div class="lead"><p class="kicker">Camera benchmark · v0.7</p>
+<h1>Which defects get missed?</h1>
+<p>Five CC0 recordings, ten controlled cases per recording. Each case uses the first two seconds at 12 samples per second. The profiles differ only in the brightness change required for a flicker flag.</p></div>
+<section class="card">
+<div class="flex boardHead"><h2>Detection leaderboard</h2>
+<label>Measure <select id="metric"><option value="overall">Both signals</option><option value="flicker">Flicker</option><option value="repeats">Repeated samples</option></select></label></div>
+<p id="coverage" role="status">Loading measurements…</p>
+<div class="scroll"><table><thead><tr><th>Profile</th><th>F1</th><th>Precision</th><th>Recall</th><th>Accuracy</th><th>Misses</th><th>False alarms</th></tr></thead><tbody id="ranking"></tbody></table></div>
+<p>Ranked by F1, the harmonic mean of precision and recall. Most transitions contain no injected defect, so accuracy alone can hide misses.</p>
+</section>
+<section class="card seek">
+<div class="flex boardHead"><h2>Inspect the errors</h2><label>Profile <select id="profile"><option>standard</option><option>sensitive</option><option>conservative</option></select></label></div>
+<p>Totals across five source clips for the selected signal. An intentional edit counts as a negative example.</p>
+<div class="scroll"><table><thead><tr><th>Case</th><th>Detected positives</th><th>Misses</th><th>False alarms</th></tr></thead><tbody id="cases"></tbody></table></div>
+</section>
+<details open><summary>Scope and reproducibility</summary>
+<p>These measurements cover injected events on decoded camera footage. They do not establish accuracy on naturally occurring faults or AI-generated videos. The browser comparison uses a different decoder. Its counts can vary.</p>
+<p><a href="benchmark.json" download>Raw results · JSON</a> · <a href="https://github.com/vivekiitb2708/media-guard-ai/blob/main/docs/benchmark.md">Technical report</a> · <a href="https://github.com/vivekiitb2708/media-guard-ai/blob/main/docs/api.md">Python API</a> · <a href="https://github.com/shotstack/test-media">Shotstack sources</a></p></details>
+</main></body></html>

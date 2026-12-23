@@ -11,7 +11,7 @@ function seek(index) {
   put('detail',report.clips.map((r,k)=>{
     views[k].putImageData(images[k][index],0,0);
     return (k?'After':'Before')+' · '+(r.flicker.includes(index)?'Flicker':
-      r.repeats.includes(index)?'Repeat':index?'No flag':'First sample');
+      r.repeats.includes(index)?'Repeat':r.nearRepeats.includes(index)?'Near repeat':index?'No flag':'First sample');
   }).join('   /   '));
 }
 el('seek').oninput=()=>seek(el('seek').valueAsNumber);
@@ -24,14 +24,15 @@ function render() {
   el('jumps').replaceChildren();
   report.clips.forEach((r,k)=>{
     put('name'+k,r.name);
-    put('metrics'+k,r.consistency+'% consistency · '+r.flicker.length+' flicker transitions · '+r.repeats.length+' repeats');
+    put('metrics'+k,r.consistency+'% consistency · '+r.flicker.length+' flicker transitions · '+r.repeats.length+' repeats · '+r.nearRepeats.length+' near repeats');
     const bar=el('bar'+k);
     bar.replaceChildren();
     let last='';
     for(let i=1;i<r.samples;i++){
-      const type=r.flicker.includes(i)?'Flicker':r.repeats.includes(i)?'Repeat':'';
+      const type=r.flicker.includes(i)?'Flicker':r.repeats.includes(i)?'Repeat':r.nearRepeats.includes(i)?'Near repeat':'';
       const mark=document.createElement('i');
       mark.className=type==='Flicker'?'pulse':type?'repeat':'';
+      if(type==='Near repeat') mark.style.background='#007f93';
       bar.append(mark);
       if(type && type!==last){
         const btn=document.createElement('button');
@@ -118,7 +119,7 @@ async function run(sample) {
       if(identical) images[1].push(images[0][i]);
       put('state','Sampling '+(i+1)+' / '+n);
     }
-    report={version:'0.7.0',sample,identical,hz,width:320,height:180,jump:Temporal.jump,
+    report={version:'0.8.0',sample,identical,hz,width:320,height:180,jump:Temporal.jump,
       clips:images.map((frames,k)=>({
         name:sample?(k?'Ribbon + injected faults':'Ribbon reference'):files[k].name,
         duration:videos[(sample||identical)?0:k].duration,...analyze(frames.map(f=>luma(f.data)))

@@ -1,0 +1,19 @@
+name: Demo captures
+on:
+  workflow_dispatch:
+  push:
+    paths: ['scripts/demo_frames.py']
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install playwright
+      - run: python scripts/demo_frames.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demo-frames
+          path: captures/

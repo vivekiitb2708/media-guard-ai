@@ -47,3 +47,14 @@ test('browser PDF preserves branding and minimum durations',()=>{
   for(const s of ['Test Studio','Cut 02','Black 1.25']) assert.ok(data.includes(s));
 });
 require('./temporal.js');
+
+test('near matches preserve exact scores and reject local motion',()=>{
+  const temporal=require('../web/temporal.js');
+  const a=new Uint8Array(12), b=a.slice(), c=a.slice();
+  b[0]=3;
+  c[0]=4;
+  const r=temporal.analyze([a,b,a,c,c]);
+  assert.deepEqual(r.nearRepeats,[1,2]);
+  assert.deepEqual(r.repeats,[4]);
+  assert.equal(r.consistency,75);
+});

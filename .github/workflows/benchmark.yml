@@ -35,3 +35,8 @@ jobs:
               if reference[key] != actual[key]:
                   raise SystemExit(f"Review benchmark drift in {key} before publication")
           PYTHON
+      - run: python benchmark/near.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paired-repeat-study
+          path: near-results.json

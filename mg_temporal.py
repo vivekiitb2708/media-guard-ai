@@ -38,6 +38,12 @@ def analyze(frames, profile="standard", *, hz=HZ):
     pixels = frames.reshape(len(frames), -1)
     changes = np.diff(pixels.sum(axis=1, dtype=np.int64)) / pixels.shape[1]
     repeats = (np.flatnonzero((pixels[1:] == pixels[:-1]).all(axis=1)) + 1).tolist()
+    # Keep approximate matches separate so archived exact-match scores stay stable.
+    near = []
+    for i in range(1, len(pixels)):
+        diff = np.abs(pixels[i].astype(np.int16) - pixels[i-1])
+        if 0 < diff.sum() <= 0.25 * diff.size and diff.max() <= 3:
+            near.append(i)
     flicker = set()
     run, previous = 0, 0
     for i, delta in enumerate(changes, 1):
@@ -51,6 +57,6 @@ def analyze(frames, profile="standard", *, hz=HZ):
             flicker.update(range(i-2, i+1))
         previous = delta
     return {"profile": profile, "jump": PROFILES[profile], "hz": hz,
-            "samples": len(frames), "repeats": repeats, "flicker": sorted(flicker),
+            "samples": len(frames), "repeats": repeats, "nearRepeats": near, "flicker": sorted(flicker),
             "consistency": round(100*(1-len(flicker.union(repeats))/len(changes)), 1),
             "meanLumaChanges": changes.round(2).tolist()}

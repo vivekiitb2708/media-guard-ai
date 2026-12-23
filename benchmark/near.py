@@ -47,15 +47,12 @@ def measure(tmp):
             raise ValueError("Source too large")
         path.write_bytes(body)
         frames=decode(path,native=True)
-        if len(frames)<16:
-            raise ValueError("Source too short")
         original=analyze(frames,hz=None)
         sources.append(dict(url=WAN+name,sha256=sha256(body).hexdigest(),
                             frames=len(frames),exact=original["repeats"],near=original["nearRepeats"]))
         # Only score known modified transitions. Leave natural events unlabeled.
         for amplitude in (0,1,2,5):
-            data=frames[8:14].copy()
-            data[:]=data[0].copy()
+            data=np.repeat(frames[len(frames)//2][None],6,axis=0)
             rng=np.random.default_rng(130)
             noise=rng.integers(-1,2,size=data[1:].shape,dtype=np.int16)
             noise[rng.random(noise.shape)>.08]=0

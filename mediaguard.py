@@ -1,6 +1,7 @@
 """Local quality checks for finite media files. Python 3.10+ and FFmpeg."""
 import argparse
 import mg_audio
+import mg_findings
 import mg_video
 import json
 import math
@@ -175,14 +176,22 @@ def scan(path, policy=None):
         log = execute(cmd).stderr
     if "Output file is empty" in log or "nothing was encoded" in log:
         raise ValueError("No frames decoded")
-    visual = None
+    visual = spans = None
     if video:
         visual, detected = mg_video.decode(source, video, p)
+        spans = visual.pop("spans")
         flags.extend(detected)
         wide, high, angle = display_size(video)
         flags.extend(mg_video.delivery_flags({"width": wide, "height": high},
                                              meta["format"].get("bit_rate"), p))
     events = intervals(log, duration)
+    origin = seconds(meta["format"].get("start_time")) or 0.
+    begins = {f"{kind}_offset": seconds(s.get("start_time"))
+              for kind, s in (("video", video), ("audio", audio)) if s}
+    offsets = {kind: 0. if at is None else at - origin for kind, at in begins.items()}
+    findings = mg_findings.collect(
+        flags, events, p, spans=spans, audio=metrics, gap=gap, bitrate=meta["format"].get("bit_rate"),
+        video={**video, "display_width": wide, "display_height": high} if video else None, **offsets)
     return {"name": path.name, "duration": duration, "start_gap_ms": gap,
             "video_metrics": visual, "audio_metrics": metrics,
             "bit_rate": meta["format"].get("bit_rate"),
@@ -192,7 +201,8 @@ def scan(path, policy=None):
                       "rotation": angle} if video else None,
             "audio": {k: audio.get(k) for k in ("codec_name", "channels",
                                                 "sample_rate")} if audio else None,
-            "flags": flags, "events": events, "status": "review" if flags or events else "pass"}
+            "flags": flags, "events": events, "findings": findings,
+            "status": "review" if flags or events else "pass", "verdict": mg_findings.verdict(findings)}
 
 
 def batch(paths, policy=None):
@@ -205,7 +215,8 @@ def batch(paths, policy=None):
             # Do not include local paths or arbitrary decoder logs in shared reports.
             print(f"{name}: {exc}", file=sys.stderr)
             rows.append({"name": name, "status": "error", "error": reason(path, exc),
-                         "events": [], "flags": ["scan_error"]})
+                         "verdict": "error", "events": [], "flags": ["scan_error"],
+                         "findings": [mg_findings.finding("scan_error", measured=reason(path, exc))]})
     return {"version": VERSION, "policy": {**POLICY, **(policy or {})}, "files": rows}
 
 

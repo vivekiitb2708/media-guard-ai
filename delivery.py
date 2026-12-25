@@ -33,6 +33,16 @@ def stamp(value):
 
 
 def findings(row):
+    if "findings" in row:
+        for x in row["findings"]:
+            location = "Whole file" if x["start"] is None else f"{stamp(x['start'])} - {stamp(x['end'])}"
+            if x.get("approximate"):
+                location += " (approx.)"
+            values = x["measured"] or ""
+            if values and x["expected"]:
+                values = f"Measured {values}, expected {x['expected']}"
+            yield (location, x["title"], f"{values}. {x['fix']}" if values else x["fix"])
+        return
     for flag in row["flags"]:
         location = f"{row['start_gap_ms']:+g} ms" if flag == "start_gap" else "Whole file"
         frame = (row.get("video_metrics") or {}).get("first_frame", {}).get(flag)
@@ -74,13 +84,14 @@ def generate(data, title, output):
         canvas.drawRightString(550, 28, f"Page {document.page}")
 
     rows = data["files"]
-    counts = [sum(f["status"] == s for f in rows) for s in ("review","pass","error")]
+    verdicts = [f.get("verdict", f["status"]) for f in rows]
+    counts = [verdicts.count(s) for s in ("review","pass","error","fail")]
     body = [p("MEDIAGUARD AI    /    DELIVERY CHECK", 10, True, teal), Spacer(1, 8),
             p(title, 22, True), Spacer(1, 8),
-            p(f"{len(rows)} files scanned    |    {counts[0]} to review    |    {counts[1]} passed    |    {counts[2]} errors", 12, True, teal),
+            p(f"{len(rows)} files scanned    |    {counts[3]} failed    |    {counts[0]} to review    |    {counts[1]} passed    |    {counts[2]} errors", 12, True, teal),
             Spacer(1, 8), p("Times are minutes and seconds. Confirm each flag against the source before changing the edit. A pass covers only the checks listed below."), Spacer(1, 14)]
     for row in rows:
-        label = {"error":"ERROR", "review":"REVIEW", "pass":"PASS"}[row["status"]]
+        label = {"error":"ERROR", "review":"REVIEW", "pass":"PASS", "fail":"FAIL"}[row.get("verdict", row["status"])]
         items = [[p(row["name"], 11, True, "#ffffff"), "", p(label, 10, True, "#ffffff")]]
         for location, kind, action in findings(row):
             items.append([p(location, 9), p(kind, 9, True), p(action, 9)])
@@ -113,7 +124,8 @@ def generate(data, title, output):
                  p(f"Black frames from {q['black_s']} s, freeze from {q['freeze_s']} s, silence from {q['silence_s']} s. "
                    f"Check missing audio and start gaps above {q['max_start_gap_ms']} ms. Stream timing alone cannot verify lip sync.", 9)])
     if "imbalance_db" in q:
-        body.append(p(f"Stereo review above {q['imbalance_db']} dB or one silent side. Clipping times are relative to audio start. Confirm suspected clipping manually.", 9))
+        clip_note = "" if all("findings" in f for f in rows) else "Clipping times are relative to audio start. "
+        body.append(p(f"Stereo review above {q['imbalance_db']} dB or one silent side. {clip_note}Confirm suspected clipping manually.", 9))
     if "repeat_run" in q:
         bounds = [f"{label} {q[k]}" for k, label in (("min_width", "min width"), ("min_height", "min height"),
                   ("min_kbps", "min kb/s"), ("max_kbps", "max kb/s")) if q[k]]

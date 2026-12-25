@@ -7,6 +7,8 @@
 - Add manual authorized Video-Bench pilot workflow, archive checks and citation DOI for v0.8.0.
 - Publish the fixed 70-clip human-rated pilot and its negative result: 192 detector ties, 0.50 pairwise agreement (constant baseline). Retain the immutable v0.8.0 archive and do not claim broad temporal quality accuracy.
 
+- Add a `findings` list and a `verdict` to each scanned file. Findings carry a time range, measured and expected values and a suggested fix. Breaking a resolution or bitrate limit you set is a `fail`; everything else is a `review`. Existing fields and exit codes are unchanged.
+- Report blur, noise, block edges and repeated frames as time ranges, and list a held shot once instead of twice.
 - Judge resolution on displayed dimensions, so rotated phone video is checked the way a viewer sees it. Reports keep the stored size and add `display_width`, `display_height` and `rotation`.
 - Accept folders on the command line. Hidden and non-media files are skipped, and an empty folder is an error.
 - Distinguish files with the same name by adding parent folders to the reported name.

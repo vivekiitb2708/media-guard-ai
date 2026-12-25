@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "media-guard-ai"
-version = "0.8.0"
-description = "Local FFmpeg media quality checks with JSON reports"
+dynamic = ["version"]
+description = "Check video and audio exports against a delivery spec, on your own computer"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -15,6 +15,9 @@ dependencies = ["numpy>=1.26,<3", "PyYAML>=6,<7"]
 [project.scripts]
 mediaguard = "mediaguard:main"
 mediaguard-pdf = "delivery:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "mediaguard.__version__"}
 
 [tool.setuptools]
 py-modules = ["mediaguard", "mg_audio", "mg_findings", "mg_spec", "mg_video", "mg_temporal", "mg_api", "delivery"]

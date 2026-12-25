@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.9.0 (unreleased)
+
+- Decode each video once and measure audio in blocks. A one-minute 1080p clip scans in about 60% of the time, with unchanged results on 38 comparison files.
+- Scan several files at once with `--jobs`.
+- Use one version number, shown by `mediaguard --version` and stored in reports as `tool_version`. The report format stays 0.3.0.
+- Test on Windows and macOS, and add a Docker image.
+- Shorten the README. Benchmarks moved to `docs/research.md` and the scanner guide to `docs/scanner.md`.
 
 - Publish successful 420-clip prompt-disjoint Video-Bench experiment: 73.16% held-out pairwise agreement vs 50.65% existing scanner (+22.51 points), with exact artifact, prompt-cluster uncertainty and limitations. Production QA unchanged.
 - Add public browser-testing and reproduction invitations; bound decoder setup and record cancelled pre-evaluation attempt.

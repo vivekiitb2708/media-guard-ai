@@ -10,7 +10,7 @@
 **Check a folder of video exports against a client's delivery rules before you send them.** MediaGuard says which files fail, where and why. Everything runs on your own computer, and nothing is uploaded.
 
 ```sh
-mediaguard check ./exports --spec examples/acme-vertical.yaml
+mediaguard check ./exports --spec acme-vertical.yaml
 ```
 
 ```text
@@ -26,9 +26,7 @@ PASS   ACME_ok0_v1_9x16.mp4
 You need Python 3.10 or newer and [FFmpeg](https://ffmpeg.org/download.html) 6 or newer.
 
 ```sh
-git clone https://github.com/vivekiitb2708/media-guard-ai.git
-cd media-guard-ai
-python -m pip install ".[pdf]"
+python -m pip install "media-guard-ai[pdf]"
 ```
 
 Then copy [the example spec](https://github.com/vivekiitb2708/media-guard-ai/blob/main/examples/acme-vertical.yaml), replace the values with your client's brief and run `mediaguard check` on a folder. Add `-o report.json` to save the result and `mediaguard-pdf report.json report.pdf` to make a PDF for the client.

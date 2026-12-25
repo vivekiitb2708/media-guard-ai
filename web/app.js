@@ -226,7 +226,7 @@ function inspect(f) {
   document.querySelector('.ticks').hidden = !f?.duration;
   if (!f) return;
   const v = f.video, a = f.audio;
-  put('metadata', [v && v.width + ' × ' + v.height, v?.codec_name, a?.codec_name,
+  put('metadata', [v && (v.display_width ?? v.width) + ' × ' + (v.display_height ?? v.height), v?.codec_name, a?.codec_name,
     Number.isFinite(f.duration) && time(f.duration)].filter(Boolean).join('  /  '));
   put('end', time(f.duration));
   const info = report.engine==='browser' ?
@@ -244,6 +244,7 @@ function inspect(f) {
     const jump = !byId('compare').hidden && pictureKeys.includes(flag);
     const item = node(jump ? 'button' : 'div',labels[flag],jump ? 'event compareLink' : 'event');
     if (Number.isInteger(number)) item.append(node('small','First hit · frame ' + number));
+    if (flag === 'scan_error' && typeof f.error === 'string') item.append(node('small',f.error));
     if (jump) item.onclick = () => chooseFrame(number);
     issues.append(item);
   }

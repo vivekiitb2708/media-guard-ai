@@ -2,7 +2,8 @@
 
 A JSON object contains a version, the policy applied to the batch and an ordered files array. See [demo.json](../web/demo.json) for a complete example.
 
-- Each row has a base file name, status, flags and events. Error rows contain only those fields. Detailed errors go to stderr.
+- Each row has a file name, status, flags and events. When two files in a batch share a name, parent folders are added until they differ, so check names before sharing. Error rows contain only those fields and `error`, a short reason without the local path. Detailed errors go to stderr.
+- Video rows hold the stored `width` and `height`, plus optional `display_width`, `display_height` and `rotation`. Resolution limits apply to the displayed size. Pixel aspect ratio is not applied. These fields are additions to 0.3.0, so older reports stay readable.
 - Video and audio metadata are null when the corresponding stream is absent. Bitrate is a container estimate in bits per second. Average frame rate is a rational string.
 - Times are seconds. Event intervals begin at start and exclude end. A missing end at EOF uses container duration when available, otherwise null. A container longer than its video may overstate the final freeze.
 - The start gap is audio start minus video start in milliseconds. Positive means audio starts later. Missing stream timestamps produce an unknown_start flag when both streams exist.

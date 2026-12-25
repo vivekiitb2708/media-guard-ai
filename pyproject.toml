@@ -14,11 +14,13 @@ dependencies = ["numpy>=1.26,<3"]
 
 [project.scripts]
 mediaguard = "mediaguard:main"
+mediaguard-pdf = "delivery:main"
 
 [tool.setuptools]
-py-modules = ["mediaguard", "mg_audio", "mg_video", "mg_temporal", "mg_api"]
+py-modules = ["mediaguard", "mg_audio", "mg_video", "mg_temporal", "mg_api", "delivery"]
 
 [project.optional-dependencies]
+pdf = ["reportlab>=4,<5"]
 api = ["fastapi>=0.115,<1", "uvicorn>=0.30,<1", "httpx>=0.27,<0.29"]
 
 [project.urls]

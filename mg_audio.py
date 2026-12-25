@@ -1,48 +1,66 @@
 """Streaming sample checks and FFmpeg EBU R128 summary parsing."""
 import math
 import re
-import struct
 import subprocess
 import tempfile
 import threading
 
+import numpy as np
+
 LIMIT = 0.9999
 MIN_RUN = 3
+
+
+def runs_in(signs):
+    """Split a sign array into (start, length, sign) runs."""
+    edges = np.flatnonzero(np.diff(signs)) + 1
+    starts = np.concatenate(([0], edges))
+    lengths = np.diff(np.concatenate((starts, [len(signs)])))
+    return zip(starts.tolist(), lengths.tolist(), signs[starts].tolist())
 
 
 def measure(stream, channels, rate):
     """Keep per-channel state across reads, including partial frames."""
     if channels < 1 or rate < 1:
         raise ValueError("Invalid audio format")
-    frame = struct.Struct(f"<{channels}f")
-    energy = [0.0] * channels
-    runs = [0] * channels
+    size = 4 * channels
+    energy = np.zeros(channels)
+    carry = [0] * channels  # Signed length of a run reaching the end of the last block.
     counts = [0] * channels
     first = [None] * channels
     last = [None] * channels
     total = 0
     pending = b""
-    while block := stream.read(65536):
+    while block := stream.read(1 << 20):
         block = pending + block
-        cut = len(block) - len(block) % frame.size
+        cut = len(block) - len(block) % size
         pending = block[cut:]
-        for values in frame.iter_unpack(block[:cut]):
-            for i, value in enumerate(values):
-                if not math.isfinite(value):
-                    raise ValueError("Invalid PCM sample")
-                energy[i] += value * value
-                sign = 1 if value >= LIMIT else -1 if value <= -LIMIT else 0
-                runs[i] = (runs[i] + sign if runs[i] * sign > 0 else sign)
-                if abs(runs[i]) == MIN_RUN:
-                    counts[i] += 1
-                    if first[i] is None:
-                        first[i] = round((total + 1 - MIN_RUN) / rate, 6)
-                if abs(runs[i]) >= MIN_RUN:
-                    last[i] = round((total + 1) / rate, 6)
-            total += 1
+        if not cut:
+            continue
+        values = np.frombuffer(block[:cut], "<f4").reshape(-1, channels).astype(np.float64)
+        if not np.isfinite(values).all():
+            raise ValueError("Invalid PCM sample")
+        energy += np.einsum("ij,ij->j", values, values)
+        signs = (values >= LIMIT).astype(np.int8) - (values <= -LIMIT).astype(np.int8)
+        for i in range(channels):
+            column = signs[:, i]
+            if not column.any():
+                carry[i] = 0
+                continue
+            for start, length, sign in runs_in(column):
+                before = abs(carry[i]) if start == 0 and carry[i] * sign > 0 else 0
+                run = before + length if sign else 0
+                if run >= MIN_RUN:
+                    if before < MIN_RUN:
+                        counts[i] += 1
+                        if first[i] is None:
+                            first[i] = round((total + start - before) / rate, 6)
+                    last[i] = round((total + start + length) / rate, 6)
+                carry[i] = run * sign
+        total += len(values)
     if pending or not total:
         raise ValueError("Incomplete or empty PCM")
-    rms = [round(10 * math.log10(e / total), 3) if e else None for e in energy]
+    rms = [round(10 * math.log10(e / total), 3) if e else None for e in energy.tolist()]
     delta = None
     if channels == 2 and None not in rms:
         delta = round(rms[0] - rms[1], 3)
@@ -75,9 +93,12 @@ def flags(metrics, limit):
     return result
 
 
-def decode(cmd, audio):
-    # Second output of the same FFmpeg process carries unfiltered PCM.
-    args = [*cmd, "-map", f"0:{audio['index']}", "-c:a", "pcm_f32le", "-f", "f32le", "pipe:1"]
+def decode(source, audio, policy):
+    # The first output feeds the filters. The second carries unfiltered PCM.
+    args = ["ffmpeg", "-nostdin", "-nostats", "-hide_banner", "-xerror", *source,
+            "-map", f"0:{audio['index']}", "-af",
+            f"silencedetect=n={policy['quiet_db']}dB:d={policy['silence_s']},ebur128=peak=true:framelog=verbose",
+            "-f", "null", "-", "-map", f"0:{audio['index']}", "-c:a", "pcm_f32le", "-f", "f32le", "pipe:1"]
     with tempfile.TemporaryFile() as err, subprocess.Popen(
             args, stdout=subprocess.PIPE, stderr=err) as proc:
         timer = threading.Timer(600, proc.kill)

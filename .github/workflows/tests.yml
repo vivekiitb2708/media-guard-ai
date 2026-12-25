@@ -24,6 +24,40 @@ jobs:
           for script in web/*.js; do node --check "$script"; done
       - name: Run generated media cases
         run: python -m unittest discover -s tests -v
+  platforms:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install FFmpeg on Windows
+        if: runner.os == 'Windows'
+        run: choco install ffmpeg -y --no-progress
+      - name: Install FFmpeg on macOS
+        if: runner.os == 'macOS'
+        run: brew install ffmpeg
+      - run: ffmpeg -version
+      - run: python -m pip install ".[api,pdf]"
+      - run: python -m unittest discover -s tests -v
+      - run: mediaguard --version
+  docker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t mediaguard .
+      - name: Scan the sample with no network
+        run: |
+          code=0
+          docker run --rm --network none -v "$PWD/web:/media:ro" mediaguard ribbon.mp4 > report.json || code=$?
+          test "$code" = 1
+          grep -q '"verdict": "review"' report.json
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 8

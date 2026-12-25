@@ -1,5 +1,6 @@
 """Native-resolution luma diagnostics. No reference video is required."""
 import subprocess
+import tempfile
 import threading
 
 import numpy as np
@@ -129,19 +130,23 @@ def analyze(stream, width, height, policy):
 
 
 def decode(source, video, policy):
-    w, h = video["width"], video["height"]
-    args = ["ffmpeg", "-nostdin", "-v", "error", "-xerror", "-noautorotate", *source,
-            "-map", f"0:{video['index']}", "-fps_mode", "passthrough",
+    """Return metrics, flags and FFmpeg's black and freeze log from a single decode."""
+    filters = (f"blackdetect=d={policy['black_s']}:pic_th=0.98:pix_th=0.10,"
+               f"freezedetect=d={policy['freeze_s']}:n={policy['freeze_db']}dB")
+    args = ["ffmpeg", "-nostdin", "-nostats", "-hide_banner", "-xerror", "-noautorotate", *source,
+            "-map", f"0:{video['index']}", "-vf", filters, "-fps_mode", "passthrough",
             "-pix_fmt", "gray", "-c:v", "rawvideo", "-threads:v", "1", "-f", "rawvideo", "pipe:1"]
-    with subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as proc:
+    with tempfile.TemporaryFile() as err, subprocess.Popen(
+            args, stdout=subprocess.PIPE, stderr=err) as proc:
         timer = threading.Timer(600, proc.kill)
         timer.start()
         try:
-            result = analyze(proc.stdout, w, h, policy)
+            metrics, flags = analyze(proc.stdout, video["width"], video["height"], policy)
             if proc.wait():
                 raise ValueError("Video decode failed or timed out")
-            return result
         finally:
             timer.cancel()
             if proc.poll() is None:
                 proc.kill()
+        err.seek(0)
+        return metrics, flags, err.read().decode("utf-8", "replace")

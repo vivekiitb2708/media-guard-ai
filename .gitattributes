@@ -2,3 +2,7 @@
 *.mp4 binary
 *.jpg binary
 *.py text eol=lf
+
+# Benchmark files are checked by hash, so keep the same bytes on Windows.
+*.json text eol=lf
+*.csv text eol=lf

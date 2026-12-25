@@ -28,6 +28,7 @@ class AudioTests(unittest.TestCase):
         m = measure([0]*16383 + [1, 1, 1, 1, 0, -1, -1, -1])
         self.assertEqual(m["clip_runs"], [2])
         self.assertAlmostEqual(m["first_clip_s"][0], 16383/48000, places=5)
+        self.assertAlmostEqual(m["last_clip_s"][0], 16391/48000, places=5)
 
     def test_silent_and_balanced(self):
         for vals in ([0,0], [.5,-.5]):

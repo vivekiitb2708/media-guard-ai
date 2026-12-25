@@ -69,6 +69,13 @@ def analyze(stream, width, height, policy):
     hits = {k: 0 for k in checks}
     first = {k: None for k in checks}
     worst = {k: None for k in checks}
+    spans = {**{k: [] for k in checks}, "duplicates": []}
+    active = {k: None for k in checks}
+
+    def close_repeat(stop):
+        if run >= policy["repeat_run"]:
+            spans["duplicates"].append([stop - run - 1, stop])
+
     while raw := stream.read(size):
         if len(raw) != size:
             raise ValueError("Truncated decoded video frame")
@@ -80,12 +87,15 @@ def analyze(stream, width, height, policy):
             if run == policy["repeat_run"] and first_repeat is None:
                 first_repeat = total - run + 1
         else:
+            close_repeat(total)
             run = 0
         previous = raw
         if total % STRIDE == 0:
             sampled += 1
             values = scores(frame)
-            if values is not None:
+            if values is None:
+                active = {k: None for k in checks}
+            else:
                 usable += 1
                 for k, val in zip(checks, values):
                     choose = min if k == "blur" else max
@@ -94,16 +104,28 @@ def analyze(stream, width, height, policy):
                         hits[k] += 1
                         if first[k] is None:
                             first[k] = total
+                        if active[k] is None:
+                            active[k] = [total, total, val]
+                            spans[k].append(active[k])
+                        active[k][1] = total + STRIDE
+                        active[k][2] = choose(active[k][2], val)
+                    else:
+                        active[k] = None
         total += 1
     if not total:
         raise ValueError("No video frames")
+    close_repeat(total)
+    for k in checks:
+        for span in spans[k]:
+            span[1] = min(span[1], total)
     flags = [k for k in checks if hits[k] >= 2]
     if first_repeat is not None:
         flags.append("duplicates")
     first["duplicates"] = first_repeat
     return {"frames": total, "sampled": sampled, "usable": usable, "stride": STRIDE,
             "hits": hits, "first_frame": first, "repeats": repeats, "longest_run": longest,
-            "worst": {k: round(v, 3) if v is not None else None for k, v in worst.items()}}, flags
+            "worst": {k: round(v, 3) if v is not None else None for k, v in worst.items()},
+            "spans": spans}, flags
 
 
 def decode(source, video, policy):

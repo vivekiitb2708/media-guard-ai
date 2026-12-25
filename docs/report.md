@@ -9,6 +9,20 @@ A JSON object contains a version, the policy applied to the batch and an ordered
 - The start gap is audio start minus video start in milliseconds. Positive means audio starts later. Missing stream timestamps produce an unknown_start flag when both streams exist.
 - A review means a flag or an event is present. Error takes precedence over review in the aggregate exit code.
 
+## Findings and verdict
+
+Each file also has a `findings` array and a `verdict`: `pass`, `review`, `fail` or `error`. These are additions to 0.3.0. The older `flags`, `events` and `status` fields keep their meaning, and exit codes do not change: a failed limit exits 1.
+
+| Field | Meaning |
+| --- | --- |
+| rule, title, fix | Stable identifier, readable name and suggested check |
+| severity | `fail` breaks a resolution or bitrate limit you set. `review` needs a person to decide. `error` means the scan did not finish |
+| start, end | Seconds from the start of the file. A null start means the whole file. A null end after a start means end of file |
+| measured, expected | Readable values, or null |
+| approximate | Present and true when the frame rate varies, so frame times are estimates |
+
+Blur, noise and block edges are sampled every 12th frame. A range begins at the first flagged sample and ends at the next clean or unusable one, so each edge can be up to 12 frames out. Repeated frames inside a reported freeze or blackout are listed once, under that event. The `duplicates` flag remains. For clipping, the range runs from the first to the last suspected run in a channel. At most 50 ranges per rule are listed, followed by a count of the rest.
+
 ## Default policy
 
 | Check | Condition | Option |

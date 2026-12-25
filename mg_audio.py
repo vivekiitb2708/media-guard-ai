@@ -19,6 +19,7 @@ def measure(stream, channels, rate):
     runs = [0] * channels
     counts = [0] * channels
     first = [None] * channels
+    last = [None] * channels
     total = 0
     pending = b""
     while block := stream.read(65536):
@@ -36,6 +37,8 @@ def measure(stream, channels, rate):
                     counts[i] += 1
                     if first[i] is None:
                         first[i] = round((total + 1 - MIN_RUN) / rate, 6)
+                if abs(runs[i]) >= MIN_RUN:
+                    last[i] = round((total + 1) / rate, 6)
             total += 1
     if pending or not total:
         raise ValueError("Incomplete or empty PCM")
@@ -44,7 +47,7 @@ def measure(stream, channels, rate):
     if channels == 2 and None not in rms:
         delta = round(rms[0] - rms[1], 3)
     return {"rms_dbfs": rms, "left_minus_right_db": delta,
-            "clip_runs": counts, "first_clip_s": first}
+            "clip_runs": counts, "first_clip_s": first, "last_clip_s": last}
 
 
 def summary(log):

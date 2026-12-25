@@ -8,7 +8,7 @@ from pathlib import Path
 
 import yaml
 
-import mg_findings as mf
+from . import findings as mf
 
 VERSION = 1
 TIMED = {"black_s": "black", "freeze_s": "freeze", "silence_s": "silence"}

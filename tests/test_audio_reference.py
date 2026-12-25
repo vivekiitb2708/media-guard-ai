@@ -5,7 +5,7 @@ import random
 import struct
 import unittest
 
-import mg_audio
+from mediaguard import audio as mg_audio
 
 LIMIT, MIN_RUN = mg_audio.LIMIT, mg_audio.MIN_RUN
 

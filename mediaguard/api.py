@@ -8,8 +8,8 @@ from fastapi import FastAPI, HTTPException, Request
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from mediaguard import __version__
-from mg_temporal import HZ, analyze, decode, PROFILES
+from . import __version__
+from .temporal import HZ, analyze, decode, PROFILES
 
 MAX_BYTES = 20_000_000
 app = FastAPI(title="MediaGuard temporal review", version=__version__,

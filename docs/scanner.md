@@ -12,7 +12,7 @@ cd media-guard-ai
 python -m pip install .
 ffmpeg -version
 ffprobe -version
-python mediaguard.py web/ribbon.mp4 -o review.json
+python -m mediaguard web/ribbon.mp4 -o review.json
 ```
 
 **Exit code 1 is expected for this sample.** Choose **Open report** in the demo and select `review.json`. The browser reads the report locally. Keep file names private when sharing reports.
@@ -39,11 +39,11 @@ mediaguard-pdf review.json review.pdf --title "Episode 04 / Export review"
 ```sh
 python samples.py
 python video_fixture.py
-python mediaguard.py samples/visual-check.mkv --min-width 1280 --min-height 720 --max-kbps 1500 -o visual.json
-python mediaguard.py samples/stereo-check.wav --imbalance-db 6 -o stereo.json
-python mediaguard.py samples/control.mkv samples/dropouts.mkv samples/hold.mkv samples/muted.mkv -o batch.json
-python mediaguard.py samples/dropouts.mkv --silence-s 2 --black-s 2 --freeze-s 2
-python mediaguard.py samples -o folder.json
+python -m mediaguard samples/visual-check.mkv --min-width 1280 --min-height 720 --max-kbps 1500 -o visual.json
+python -m mediaguard samples/stereo-check.wav --imbalance-db 6 -o stereo.json
+python -m mediaguard samples/control.mkv samples/dropouts.mkv samples/hold.mkv samples/muted.mkv -o batch.json
+python -m mediaguard samples/dropouts.mkv --silence-s 2 --black-s 2 --freeze-s 2
+python -m mediaguard samples -o folder.json
 ```
 
 Pass a folder to scan the media inside it, including subfolders. The visual example sets illustrative limits on displayed dimensions and average total bitrate. Defaults leave those limits off. The `dropouts.mkv` command with longer durations relaxes the duration thresholds and the same input passes. Choose thresholds for the delivery specification. Existing output files are protected. Omit `-o` for JSON on stdout.
@@ -134,10 +134,10 @@ To regenerate the optional artwork and demo dataset, run `python samples.py` in 
 
 | Path | Purpose |
 | --- | --- |
-| [mediaguard.py](../mediaguard.py) | Scanner, event parser and batch command |
-| [mg_video.py](../mg_video.py) | Native luma measurements and delivery constraints |
+| [mediaguard/scanner.py](../mediaguard/scanner.py) | Scanner, event parser and batch command |
+| [mediaguard/video.py](../mediaguard/video.py) | Native luma measurements and delivery constraints |
 | [video_fixture.py](../video_fixture.py) | Reproducible 120-frame diagnostic reel |
-| [mg_audio.py](../mg_audio.py) | Streaming PCM checks and EBU R128 summary parsing |
+| [mediaguard/audio.py](../mediaguard/audio.py) | Streaming PCM checks and EBU R128 summary parsing |
 | [samples.py](../samples.py) | Five generated control and fault clips |
 | [make_demo.py](../make_demo.py) | Procedural ribbon animation and report builder |
 | [web/](../web/) | Static HTML, CSS, JavaScript and sample media |

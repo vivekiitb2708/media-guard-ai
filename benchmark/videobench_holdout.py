@@ -16,7 +16,7 @@ from benchmark.external import digest
 from benchmark.human_eval import ANNOTATION_BLOB, ANNOTATION_REVISION, pairwise
 from benchmark.temporal_ranker import FEATURES, features, fit_ranker, predict
 from benchmark.videobench_pilot import DATASET, REVISION, ARCHIVE, extract_pilot
-from mg_temporal import analyze, decode
+from mediaguard.temporal import analyze, decode
 
 SALT = "mediaguard-videobench-prompt-split-v1"
 N_DEV = 12

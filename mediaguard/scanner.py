@@ -1,10 +1,5 @@
 """Local quality checks for finite media files. Python 3.10+ and FFmpeg."""
 import argparse
-from fractions import Fraction
-import mg_audio
-import mg_findings
-import mg_spec
-import mg_video
 import json
 import math
 import os
@@ -12,9 +7,15 @@ import re
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from fractions import Fraction
 from pathlib import Path
 
-__version__ = "0.9.0"
+from . import __version__
+from . import audio as mg_audio
+from . import findings as mg_findings
+from . import spec as mg_spec
+from . import video as mg_video
+
 VERSION = "0.3.0"  # Report format, not the tool version.
 NUMBER = r"(-?[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?\d+)?)"
 POLICY = {**mg_video.DEFAULTS, "black_s": 0.5, "freeze_s": 0.75, "silence_s": 0.5,
@@ -321,7 +322,7 @@ def main(argv=None):
     if argv[:1] == ["check"]:
         return check(argv[1:])
     parser = argparse.ArgumentParser(
-        description=__doc__, epilog="To judge files against a delivery spec: mediaguard check FILES --spec SPEC.yaml")
+        prog="mediaguard", description=__doc__, epilog="To judge files against a delivery spec: mediaguard check FILES --spec SPEC.yaml")
     parser.add_argument("--version", action="version", version=f"mediaguard {__version__}")
     parser.add_argument("files", nargs="+", type=Path, help="Media files, or folders to search for media")
     parser.add_argument("-o", "--output", type=Path, help="Create a new JSON report")
@@ -353,7 +354,3 @@ def main(argv=None):
     else:
         print(data, end="")
     return max({"pass": 0, "review": 1, "error": 2}[row["status"]] for row in report["files"])
-
-
-if __name__ == "__main__":
-    sys.exit(main())

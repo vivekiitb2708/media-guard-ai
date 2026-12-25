@@ -8,7 +8,7 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-import mediaguard as mg
+from mediaguard import scanner as mg
 
 
 def make(path, size="320x180"):
@@ -71,13 +71,13 @@ class InputTests(unittest.TestCase):
 
     def test_missing_decoder_is_named(self):
         make(self.folder / "a.mp4")
-        with patch("mediaguard.subprocess.run", side_effect=FileNotFoundError("ffprobe")):
+        with patch("mediaguard.scanner.subprocess.run", side_effect=FileNotFoundError("ffprobe")):
             _, report, _ = run(self.folder / "a.mp4")
         self.assertIn("FFmpeg", report["files"][0]["error"])
 
     def test_unexpected_error_text_stays_out_of_the_report(self):
         make(self.folder / "a.mp4")
-        with patch("mediaguard.scan", side_effect=ValueError("secret /home/me/client")):
+        with patch("mediaguard.scanner.scan", side_effect=ValueError("secret /home/me/client")):
             _, report, _ = run(self.folder / "a.mp4")
         self.assertNotIn("secret", json.dumps(report))
 

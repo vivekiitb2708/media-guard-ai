@@ -1,7 +1,7 @@
 # MediaGuard AI
 
 [![Media checks](https://github.com/vivekiitb2708/media-guard-ai/actions/workflows/tests.yml/badge.svg)](https://github.com/vivekiitb2708/media-guard-ai/actions/workflows/tests.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/vivekiitb2708/media-guard-ai/blob/main/LICENSE)
 [![DOI: v0.8.0](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25542958-blue)](https://doi.org/10.5281/zenodo.25542958)
 [![AI output screening](https://github.com/vivekiitb2708/media-guard-ai/actions/workflows/external.yml/badge.svg)](https://github.com/vivekiitb2708/media-guard-ai/actions/workflows/external.yml)
 ![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-164562)
@@ -31,7 +31,7 @@ cd media-guard-ai
 python -m pip install ".[pdf]"
 ```
 
-Then copy [the example spec](examples/acme-vertical.yaml), replace the values with your client's brief and run `mediaguard check` on a folder. Add `-o report.json` to save the result and `mediaguard-pdf report.json report.pdf` to make a PDF for the client.
+Then copy [the example spec](https://github.com/vivekiitb2708/media-guard-ai/blob/main/examples/acme-vertical.yaml), replace the values with your client's brief and run `mediaguard check` on a folder. Add `-o report.json` to save the result and `mediaguard-pdf report.json report.pdf` to make a PDF for the client.
 
 With Docker instead, from the folder that holds your exports and spec:
 
@@ -51,27 +51,27 @@ No install: the [browser quick scan](https://vivekiitb2708.github.io/media-guard
 | Channels, sample rate, loudness, true peak | Clipping, stereo imbalance |
 | File name pattern | Blur, noise, block edges |
 
-Leave a rule out and the report lists it as not checked. Agreed exceptions are recorded with a reason and a name. See [how to write a spec](docs/spec.md).
+Leave a rule out and the report lists it as not checked. Agreed exceptions are recorded with a reason and a name. See [how to write a spec](https://github.com/vivekiitb2708/media-guard-ai/blob/main/docs/spec.md).
 
 ## What it does not do
 
 - It does not certify a file for any platform or broadcaster. A pass covers only the rules in your spec.
-- It misses mild blur, very short stutters and moderate compression. See the [check on real footage](docs/real-footage.md).
+- It misses mild blur, very short stutters and moderate compression. See the [check on real footage](https://github.com/vivekiitb2708/media-guard-ai/blob/main/docs/real-footage.md).
 - It does not check lip sync, captions or creative quality, or detect whether a video is AI-generated.
-- It is for files you trust. FFmpeg is not sandboxed. See the [security policy](SECURITY.md).
+- It is for files you trust. FFmpeg is not sandboxed. See the [security policy](https://github.com/vivekiitb2708/media-guard-ai/blob/main/SECURITY.md).
 
 ## Learn more
 
-- [Delivery specs](docs/spec.md): every rule, exit codes and waivers
-- [Report format](docs/report.md) and [scanner guide](docs/scanner.md)
-- [Check on real footage](docs/real-footage.md): what was caught and missed
-- [Research and benchmarks](docs/research.md): includes a published negative result on ranking video quality
-- [Sample PDF](docs/sample-review.pdf) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
+- [Delivery specs](https://github.com/vivekiitb2708/media-guard-ai/blob/main/docs/spec.md): every rule, exit codes and waivers
+- [Report format](https://github.com/vivekiitb2708/media-guard-ai/blob/main/docs/report.md) and [scanner guide](https://github.com/vivekiitb2708/media-guard-ai/blob/main/docs/scanner.md)
+- [Check on real footage](https://github.com/vivekiitb2708/media-guard-ai/blob/main/docs/real-footage.md): what was caught and missed
+- [Research and benchmarks](https://github.com/vivekiitb2708/media-guard-ai/blob/main/docs/research.md): includes a published negative result on ranking video quality
+- [Sample PDF](https://github.com/vivekiitb2708/media-guard-ai/blob/main/docs/sample-review.pdf) · [Changelog](https://github.com/vivekiitb2708/media-guard-ai/blob/main/CHANGELOG.md) · [Contributing](https://github.com/vivekiitb2708/media-guard-ai/blob/main/CONTRIBUTING.md)
 
 Tried it on real work? [Tell us what it got wrong](https://github.com/vivekiitb2708/media-guard-ai/issues/new/choose). False alarms and missed faults are the most useful reports. Please do not attach client media.
 
-Development uses AI assistance. The [engineering review checklist](docs/engineering-review.md) explains how changes are verified.
+Development uses AI assistance. The [engineering review checklist](https://github.com/vivekiitb2708/media-guard-ai/blob/main/docs/engineering-review.md) explains how changes are verified.
 
 ## License
 
-The code is under the [MIT license](LICENSE). Third-party data and tools keep [their own terms](THIRD_PARTY.md).
+The code is under the [MIT license](https://github.com/vivekiitb2708/media-guard-ai/blob/main/LICENSE). Third-party data and tools keep [their own terms](https://github.com/vivekiitb2708/media-guard-ai/blob/main/THIRD_PARTY.md).

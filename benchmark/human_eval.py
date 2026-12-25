@@ -16,7 +16,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from mg_temporal import analyze, decode
+from mediaguard.temporal import analyze, decode
 from benchmark.external import digest
 
 ANNOTATION_REVISION = "d40b917c4238011aea27d24f85b1e3bf996715bd"

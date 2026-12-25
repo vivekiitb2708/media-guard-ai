@@ -2,7 +2,7 @@
 
 Use these tasks to test a proposed media pipeline. Give the candidate the inputs and configuration. Keep expected outcomes separate until outputs are captured. Run in a clean checkout with Python and FFmpeg versions recorded.
 
-Generate inputs with `python samples.py` and `python video_fixture.py`. Run the candidate first, then use `python mediaguard.py FILE` as a reference. Review the command, JSON, exit status and an explanation for every mismatch.
+Generate inputs with `python samples.py` and `python video_fixture.py`. Run the candidate first, then use `python -m mediaguard FILE` as a reference. Review the command, JSON, exit status and an explanation for every mismatch.
 
 | Input | Required outcome under default policy |
 | --- | --- |

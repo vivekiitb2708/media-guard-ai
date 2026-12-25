@@ -7,7 +7,7 @@ import unittest
 
 from benchmark.external import evaluate
 from benchmark.human_eval import annotations, pairwise
-from mg_temporal import analyze, decode
+from mediaguard.temporal import analyze, decode
 
 
 class ExternalTests(unittest.TestCase):

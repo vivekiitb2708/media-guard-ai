@@ -4,7 +4,7 @@ Use a trusted local MP4 with Python 3.10+ and FFmpeg 6+ on PATH. From the reposi
 
 ```bash
 python -m pip install -e ".[api]"
-python -m uvicorn mg_api:app --host 127.0.0.1 --port 8000
+python -m uvicorn mediaguard.api:app --host 127.0.0.1 --port 8000
 ```
 
 Open [interactive docs](http://127.0.0.1:8000/docs) or [OpenAPI JSON](http://127.0.0.1:8000/openapi.json). In another terminal, use curl or curl.exe on Windows.

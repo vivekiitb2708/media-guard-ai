@@ -5,8 +5,8 @@ import unittest
 
 import numpy as np
 
-import mediaguard
-import mg_video as mv
+from mediaguard import scanner as mediaguard
+from mediaguard import video as mv
 import video_fixture as fixture
 
 

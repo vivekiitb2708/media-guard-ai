@@ -39,7 +39,7 @@ jobs:
         run: |
           ffmpeg -version
           python - <<'PYTHON'
-          from mg_temporal import decode
+          from mediaguard.temporal import decode
           frames = decode("web/ribbon.mp4", native=True)
           assert frames.shape[1:] == (180, 320) and len(frames) >= 4
           PYTHON

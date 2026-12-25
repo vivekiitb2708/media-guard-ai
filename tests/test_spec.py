@@ -10,9 +10,9 @@ from importlib.util import find_spec
 from io import BytesIO
 from pathlib import Path
 
-import delivery
-import mediaguard as mg
-import mg_spec as ms
+from mediaguard import pdf as delivery
+from mediaguard import scanner as mg
+from mediaguard import spec as ms
 
 HEAD = "mediaguard_spec: 1\nname: Test\n"
 ROW = {"name": "ACME_diwali_v3_9x16.mp4", "duration": 15.0, "bit_rate": "6000000", "container": "mp4",

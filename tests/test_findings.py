@@ -7,10 +7,10 @@ from importlib.util import find_spec
 from io import BytesIO
 from pathlib import Path
 
-import delivery
-import mediaguard as mg
-import mg_findings as mf
-import mg_video as mv
+from mediaguard import pdf as delivery
+from mediaguard import scanner as mg
+from mediaguard import findings as mf
+from mediaguard import video as mv
 import samples
 import video_fixture as fixture
 

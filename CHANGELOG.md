@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.9.0 (unreleased)
+## 0.9.0
 
 - Install as one `mediaguard` package instead of separate top-level modules. Commands are unchanged. In a checkout, use `python -m mediaguard` in place of `python mediaguard.py`, and `mediaguard.api:app` for the local API.
 - Decode each video once and measure audio in blocks. A one-minute 1080p clip scans in about 60% of the time, with unchanged results on 38 comparison files.

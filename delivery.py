@@ -9,7 +9,7 @@ ACTIONS = {
     "noise": ("High noise", "Check fine texture and grain before denoising."),
     "blocking": ("Block edges", "Check for an 8-pixel grid in the encoded image."),
     "duplicates": ("Repeated luma", "Check frame cadence and intentional holds."),
-    "resolution": ("Low resolution", "Check stored dimensions against delivery limits."),
+    "resolution": ("Low resolution", "Check displayed dimensions against delivery limits."),
     "bitrate": ("Bitrate range", "Check total average bitrate against the brief."),
     "unknown_bitrate": ("No bitrate", "Inspect the container before delivery."),
     "clip_risk": ("Possible clipping", "Check the waveform and listen for distortion."),
@@ -42,6 +42,9 @@ def findings(row):
             t, ch = min((t, i+1) for i,t in enumerate(row["audio_metrics"]["first_clip_s"])
                         if t is not None)
             location = f"Audio ch {ch} / {stamp(t)}"
+        if flag == "scan_error" and row.get("error"):
+            yield (location, ACTIONS[flag][0], f"{row['error']}. {ACTIONS[flag][1]}")
+            continue
         yield (location, *ACTIONS[flag])
     for event in row["events"]:
         yield (stamp(event["start"]) + " - " + stamp(event["end"]), *ACTIONS[event["kind"]])
@@ -88,7 +91,7 @@ def generate(data, title, output):
             size = row["video"]
             rate = row.get("bit_rate")
             rate_text = f"{int(rate)/1000:.1f} kb/s" if rate and rate != "N/A" else "Unknown bitrate"
-            items.append([p(f"{size['width']} x {size['height']}", 9), p(rate_text, 9),
+            items.append([p(f"{size.get('display_width', size['width'])} x {size.get('display_height', size['height'])}", 9), p(rate_text, 9),
                           p(f"{v['usable']}/{v['sampled']} samples scored / {v['repeats']} repeats", 9)])
         m = row.get("audio_metrics")
         if m:
@@ -121,14 +124,18 @@ def generate(data, title, output):
     doc.build(body, onFirstPage=footer, onLaterPages=footer)
 
 
-if __name__ == "__main__":
+def main(argv=None):
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("report", type=Path)
     cli.add_argument("output", type=Path)
     cli.add_argument("--title", default="Pre-delivery technical review")
-    args = cli.parse_args()
+    args = cli.parse_args(argv)
     from io import BytesIO
     buffer = BytesIO()
     generate(json.loads(args.report.read_text(encoding="utf-8")), args.title, buffer)
     with args.output.open("xb") as f:
         f.write(buffer.getvalue())
+
+
+if __name__ == "__main__":
+    main()

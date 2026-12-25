@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Judge resolution on displayed dimensions, so rotated phone video is checked the way a viewer sees it. Reports keep the stored size and add `display_width`, `display_height` and `rotation`.
+- Accept folders on the command line. Hidden and non-media files are skipped, and an empty folder is an error.
+- Distinguish files with the same name by adding parent folders to the reported name.
+- Give a short reason for each failed scan in the `error` field, without local paths or decoder text.
+- Include the PDF exporter in the package as `mediaguard-pdf`, with a `pdf` extra.
+
 - Freeze a separate experimental motion/appearance ranking protocol with a prompt-disjoint Video-Bench split and manual workflow. The original negative pilot remains unchanged.
 
 - Add manual authorized Video-Bench pilot workflow, archive checks and citation DOI for v0.8.0.

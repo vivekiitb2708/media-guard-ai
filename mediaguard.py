@@ -13,6 +13,17 @@ VERSION = "0.3.0"
 NUMBER = r"(-?[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?\d+)?)"
 POLICY = {**mg_video.DEFAULTS, "black_s": 0.5, "freeze_s": 0.75, "silence_s": 0.5,
           "quiet_db": -50, "freeze_db": -60, "max_start_gap_ms": 80, "imbalance_db": 6}
+MEDIA = {".mp4", ".mov", ".m4v", ".mkv", ".webm", ".avi", ".mpg", ".mpeg", ".mxf", ".ts",
+         ".3gp", ".wav", ".mp3", ".m4a", ".aac", ".flac", ".ogg", ".opus", ".aif", ".aiff"}
+# Fixed messages raised by this project. Anything else may quote a path or decoder text.
+SAFE_ERRORS = {"No audio or video stream", "No frames decoded", "No video frames",
+               "Unsupported frame dimensions", "Truncated decoded video frame",
+               "Video decode failed or timed out", "Audio decode failed or timed out",
+               "Invalid audio format", "Invalid PCM sample", "Incomplete or empty PCM"}
+
+
+class DecoderError(ValueError):
+    """FFmpeg or ffprobe rejected the input. The message may contain a local path."""
 
 
 def execute(args):
@@ -20,7 +31,7 @@ def execute(args):
                           errors="replace", timeout=600)
     if proc.returncode:
         detail = proc.stderr.strip().splitlines()
-        raise ValueError(detail[-1][:300] if detail else "Decoder failed")
+        raise DecoderError(detail[-1][:300] if detail else "Decoder failed")
     return proc
 
 
@@ -63,6 +74,57 @@ def intervals(log, duration):
             b["start"] <= event["start"] and b["end"] >= event["end"] for b in blackouts)
 
     return sorted((x for x in findings if not covered(x)), key=lambda x: x["start"])
+
+
+def display_size(video):
+    """Return width, height and rotation as a player shows them."""
+    angle = next((x["rotation"] for x in video.get("side_data_list", []) if "rotation" in x),
+                 video.get("tags", {}).get("rotate", 0))
+    angle = round(float(angle))
+    w, h = video["width"], video["height"]
+    return (h, w, angle) if round(angle / 90) % 2 else (w, h, angle)
+
+
+def expand(paths):
+    """List each file once. Search folders for media, skipping hidden entries."""
+    found = []
+    for path in map(Path, paths):
+        if path.is_dir():
+            inside = [x for x in path.rglob("*") if x.suffix.lower() in MEDIA and x.is_file()
+                      and not any(part.startswith(".") for part in x.relative_to(path).parts)]
+            found.extend(sorted(inside, key=lambda x: (len(x.relative_to(path).parts), str(x))))
+        else:
+            found.append(path)
+    return list({path.resolve(): path for path in found}.values())
+
+
+def labels(paths):
+    """Use file names, adding parent folders only where names collide."""
+    parts = [Path(path).resolve().parts for path in paths]
+    depth = [1] * len(parts)
+    while True:
+        names = ["/".join(p[-d:]) for p, d in zip(parts, depth)]
+        clashes = [i for i, name in enumerate(names) if depth[i] < len(parts[i]) - 1
+                   and any(n == name and parts[j] != parts[i] for j, n in enumerate(names))]
+        if not clashes:
+            return names
+        for i in clashes:
+            depth[i] += 1
+
+
+def reason(path, exc):
+    """Describe a failure for a shared report without paths or decoder logs."""
+    if isinstance(exc, subprocess.TimeoutExpired):
+        return "Decoding timed out"
+    if not Path(path).is_file():
+        return "File not found"
+    if isinstance(exc, FileNotFoundError):
+        return "FFmpeg or ffprobe is not installed or not on PATH"
+    if isinstance(exc, OSError):
+        return "File could not be read"
+    if isinstance(exc, DecoderError):
+        return "Could not decode the file. It may be damaged or in an unsupported format"
+    return str(exc) if str(exc) in SAFE_ERRORS else "Unexpected media data"
 
 
 def scan(path, policy=None):
@@ -117,13 +179,17 @@ def scan(path, policy=None):
     if video:
         visual, detected = mg_video.decode(source, video, p)
         flags.extend(detected)
-        flags.extend(mg_video.delivery_flags(video, meta["format"].get("bit_rate"), p))
+        wide, high, angle = display_size(video)
+        flags.extend(mg_video.delivery_flags({"width": wide, "height": high},
+                                             meta["format"].get("bit_rate"), p))
     events = intervals(log, duration)
     return {"name": path.name, "duration": duration, "start_gap_ms": gap,
             "video_metrics": visual, "audio_metrics": metrics,
             "bit_rate": meta["format"].get("bit_rate"),
-            "video": {k: video.get(k) for k in ("codec_name", "width", "height",
-                                                "avg_frame_rate")} if video else None,
+            "video": {**{k: video.get(k) for k in ("codec_name", "width", "height",
+                                                  "avg_frame_rate")},
+                      "display_width": wide, "display_height": high,
+                      "rotation": angle} if video else None,
             "audio": {k: audio.get(k) for k in ("codec_name", "channels",
                                                 "sample_rate")} if audio else None,
             "flags": flags, "events": events, "status": "review" if flags or events else "pass"}
@@ -131,20 +197,21 @@ def scan(path, policy=None):
 
 def batch(paths, policy=None):
     rows = []
-    for path in paths:
+    paths = list(paths)
+    for path, name in zip(paths, labels(paths)):
         try:
-            rows.append(scan(path, policy))
+            rows.append({**scan(path, policy), "name": name})
         except (ValueError, OSError, subprocess.TimeoutExpired, KeyError) as exc:
             # Do not include local paths or arbitrary decoder logs in shared reports.
-            print(f"{Path(path).name}: {exc}", file=sys.stderr)
-            rows.append({"name": Path(path).name, "status": "error",
+            print(f"{name}: {exc}", file=sys.stderr)
+            rows.append({"name": name, "status": "error", "error": reason(path, exc),
                          "events": [], "flags": ["scan_error"]})
     return {"version": VERSION, "policy": {**POLICY, **(policy or {})}, "files": rows}
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("files", nargs="+", type=Path)
+    parser.add_argument("files", nargs="+", type=Path, help="Media files, or folders to search for media")
     parser.add_argument("-o", "--output", type=Path, help="Create a new JSON report")
     for option in ("black_s", "freeze_s", "silence_s", "max_start_gap_ms", "imbalance_db"):
         parser.add_argument("--" + option.replace("_", "-"), type=float, default=POLICY[option])
@@ -158,6 +225,9 @@ def main(argv=None):
         mg_video.validate(args)
     except ValueError as exc:
         parser.error(str(exc))
+    files = expand(files)
+    if not files:
+        parser.error("No media files found")
     report = batch(files, args)
     data = json.dumps(report, indent=2, allow_nan=False) + "\n"
     if output:

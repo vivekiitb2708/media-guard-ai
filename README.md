@@ -105,8 +105,8 @@ python -m http.server 8000 --bind 127.0.0.1 --directory web
 From the source checkout, install the optional PDF dependency and convert a saved report.
 
 ```sh
-python -m pip install "reportlab>=4,<5"
-python delivery.py review.json review.pdf --title "Episode 04 / Export review"
+python -m pip install ".[pdf]"
+mediaguard-pdf review.json review.pdf --title "Episode 04 / Export review"
 ```
 
 [Preview a synthetic review](docs/sample-review.pdf). Each finding includes its location and a suggested manual check. Use Latin-script file names supported by Helvetica. Review file names for confidentiality before sharing. The output must be a new file.
@@ -120,9 +120,10 @@ python mediaguard.py samples/visual-check.mkv --min-width 1280 --min-height 720 
 python mediaguard.py samples/stereo-check.wav --imbalance-db 6 -o stereo.json
 python mediaguard.py samples/control.mkv samples/dropouts.mkv samples/hold.mkv samples/muted.mkv -o batch.json
 python mediaguard.py samples/dropouts.mkv --silence-s 2 --black-s 2 --freeze-s 2
+python mediaguard.py samples -o folder.json
 ```
 
-The visual example sets illustrative limits on stored dimensions and average total bitrate. Defaults leave those limits off. The final command relaxes the duration thresholds and the same input passes. Choose thresholds for the delivery specification. Existing output files are protected. Omit `-o` for JSON on stdout.
+Pass a folder to scan the media inside it, including subfolders. The visual example sets illustrative limits on displayed dimensions and average total bitrate. Defaults leave those limits off. The `dropouts.mkv` command with longer durations relaxes the duration thresholds and the same input passes. Choose thresholds for the delivery specification. Existing output files are protected. Omit `-o` for JSON on stdout.
 
 | Exit | Meaning |
 | --- | --- |

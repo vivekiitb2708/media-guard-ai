@@ -11,7 +11,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from mg_temporal import PROFILES, decode, analyze
+from mediaguard.temporal import PROFILES, decode, analyze
 
 HERE = Path(__file__).resolve().parent
 SOURCE = json.loads((HERE / "sources.json").read_text())

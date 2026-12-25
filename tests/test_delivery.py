@@ -4,7 +4,7 @@ import unittest
 from importlib.util import find_spec
 from pathlib import Path
 
-from delivery import findings, generate, stamp
+from mediaguard.pdf import findings, generate, stamp
 
 
 class DeliveryTests(unittest.TestCase):

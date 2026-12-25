@@ -4,11 +4,11 @@ from unittest.mock import patch
 import subprocess
 import numpy as np
 
-from mg_temporal import analyze
+from mediaguard.temporal import analyze
 
 try:
     from fastapi.testclient import TestClient
-    import mg_api
+    from mediaguard import api as mg_api
 except ImportError:
     TestClient = None
 

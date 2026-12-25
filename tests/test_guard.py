@@ -7,7 +7,7 @@ import tempfile
 import unittest
 import wave
 
-import mediaguard as mg
+from mediaguard import scanner as mg
 import samples
 
 

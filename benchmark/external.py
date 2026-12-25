@@ -12,7 +12,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from mg_temporal import HZ, PROFILES, analyze, decode
+from mediaguard.temporal import HZ, PROFILES, analyze, decode
 
 MANIFEST = Path(__file__).with_name("external_sources.json")
 MAX_BYTES = 20_000_000

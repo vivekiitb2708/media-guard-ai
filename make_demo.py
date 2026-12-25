@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
-from mediaguard import batch
+from mediaguard.scanner import batch
 import video_fixture
 import json
 

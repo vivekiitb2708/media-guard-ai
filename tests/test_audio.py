@@ -5,8 +5,8 @@ import struct
 import tempfile
 import unittest
 
-import mediaguard
-import mg_audio
+from mediaguard import scanner as mediaguard
+from mediaguard import audio as mg_audio
 import samples
 
 

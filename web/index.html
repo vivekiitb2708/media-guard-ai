@@ -64,7 +64,7 @@
 <details id="method"><summary>Full analysis with Python and FFmpeg</summary>
 <p>Install Python 3.10+ and FFmpeg 6+ with ffprobe. Download the <a href="https://github.com/vivekiitb2708/media-guard-ai">source</a>, then run this from the project folder.</p>
 <pre>python -m pip install .
-python mediaguard.py "my-video.mp4" -o review.json</pre>
+mediaguard "my-video.mp4" -o review.json</pre>
 <p>Choose Open JSON to see the results. Use this method for loudness, true peak, stream offsets, resolution limits and detailed video checks. The quick scan can miss brief events. Saved reports contain file names and measurements, without media.</p>
 </details>
 <details><summary>Detection rules and limits</summary><p id="rules"></p>

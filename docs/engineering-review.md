@@ -6,11 +6,11 @@ MediaGuard’s production QA scanner is deliberately deterministic, not a traine
 
 | Component | Read and explain |
 | --- | --- |
-| CLI | mediaguard.py: stream selection, status hierarchy, FFmpeg event parsing and exit codes |
-| Audio | mg_audio.py: chunk boundaries, signed full-scale runs, RMS energy and silent channels |
-| Video | mg_video.py: native luma crop, Laplacian variance, diagonal noise, block boundaries |
-| Temporal | mg_temporal.py: uint8-to-int64 sums, alternating threshold runs, native vs sampled cadence |
-| API | mg_api.py: bounded upload, protocol whitelist, tempfile lifetime, threadpool and error mapping |
+| CLI | mediaguard/scanner.py: stream selection, status hierarchy, FFmpeg event parsing and exit codes |
+| Audio | mediaguard/audio.py: chunk boundaries, signed full-scale runs, RMS energy and silent channels |
+| Video | mediaguard/video.py: native luma crop, Laplacian variance, diagonal noise, block boundaries |
+| Temporal | mediaguard/temporal.py: uint8-to-int64 sums, alternating threshold runs, native vs sampled cadence |
+| API | mediaguard/api.py: bounded upload, protocol whitelist, tempfile lifetime, threadpool and error mapping |
 | Browser | web/scanner.js and web/temporal.js: sampling, privacy, codec limitations, report schema |
 | Evidence | benchmark/run.py, external.py, human_eval.py: injected ground truth vs unlabeled output vs human ratings |
 

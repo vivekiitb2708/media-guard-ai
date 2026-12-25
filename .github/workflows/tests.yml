@@ -46,6 +46,25 @@ jobs:
       - run: python -m pip install ".[api,pdf]"
       - run: python -m unittest discover -s tests -v
       - run: mediaguard --version
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: python -m pip install build twine && python -m build && python -m twine check --strict dist/*
+      - name: Install the built package and scan outside the repository
+        run: |
+          python -m venv "$RUNNER_TEMP/env"
+          "$RUNNER_TEMP/env/bin/pip" install dist/*.whl
+          cp web/ribbon.mp4 "$RUNNER_TEMP/"
+          cd "$RUNNER_TEMP"
+          code=0
+          env/bin/mediaguard ribbon.mp4 > report.json || code=$?
+          test "$code" = 1
   docker:
     runs-on: ubuntu-24.04
     timeout-minutes: 10

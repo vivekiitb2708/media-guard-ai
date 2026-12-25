@@ -12,15 +12,26 @@ license-files = ["LICENSE"]
 readme = "README.md"
 dependencies = ["numpy>=1.26,<3", "PyYAML>=6,<7"]
 
+keywords = ["video", "quality control", "ffmpeg", "loudness", "delivery"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Operating System :: MacOS",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Topic :: Multimedia :: Video",
+]
+
 [project.scripts]
-mediaguard = "mediaguard:main"
-mediaguard-pdf = "delivery:main"
+mediaguard = "mediaguard.scanner:main"
+mediaguard-pdf = "mediaguard.pdf:main"
 
 [tool.setuptools.dynamic]
 version = {attr = "mediaguard.__version__"}
 
 [tool.setuptools]
-py-modules = ["mediaguard", "mg_audio", "mg_findings", "mg_spec", "mg_video", "mg_temporal", "mg_api", "delivery"]
+packages = ["mediaguard"]
 
 [project.optional-dependencies]
 pdf = ["reportlab>=4,<5"]

@@ -142,6 +142,8 @@ def generate(data, title, output):
         bounds = [f"{label} {q[k]}" for k, label in (("min_width", "min width"), ("min_height", "min height"),
                   ("min_kbps", "min kb/s"), ("max_kbps", "max kb/s")) if q[k]]
         limits = "Delivery limits: " + ", ".join(bounds) if bounds else "No resolution or bitrate limits set"
+        if spec:
+            limits = "Delivery rules come from the spec named above"
         body.append(p(f"Frame numbers start at zero. Two sampled hits trigger review for sharpness below {q['blur_floor']}, noise above {q['noise_limit']} or grid edges above {q['block_limit']}. "
                       f"Review after {q['repeat_run']} consecutive repeated grayscale frames. "
                       f"{limits}.", 9))

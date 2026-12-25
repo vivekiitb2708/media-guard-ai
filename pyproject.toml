@@ -10,14 +10,14 @@ requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
 readme = "README.md"
-dependencies = ["numpy>=1.26,<3"]
+dependencies = ["numpy>=1.26,<3", "PyYAML>=6,<7"]
 
 [project.scripts]
 mediaguard = "mediaguard:main"
 mediaguard-pdf = "delivery:main"
 
 [tool.setuptools]
-py-modules = ["mediaguard", "mg_audio", "mg_findings", "mg_video", "mg_temporal", "mg_api", "delivery"]
+py-modules = ["mediaguard", "mg_audio", "mg_findings", "mg_spec", "mg_video", "mg_temporal", "mg_api", "delivery"]
 
 [project.optional-dependencies]
 pdf = ["reportlab>=4,<5"]

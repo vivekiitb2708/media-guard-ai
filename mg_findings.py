@@ -19,14 +19,30 @@ RULES = {
     "unknown_bitrate": ("review", "No bitrate", "Inspect the container before delivery."),
     "resolution": ("fail", "Low resolution", "Export again at the required size."),
     "bitrate": ("fail", "Bitrate out of range", "Export again within the required bitrate."),
+    # Rules from a delivery spec. Breaking one is always a fail.
+    "container": ("fail", "Wrong container", "Export again in an accepted file format."),
+    "video_codec": ("fail", "Wrong video codec", "Export again with an accepted video codec."),
+    "audio_codec": ("fail", "Wrong audio codec", "Export again with an accepted audio codec."),
+    "aspect_ratio": ("fail", "Wrong aspect ratio", "Check the sequence size and export again."),
+    "frame_rate": ("fail", "Wrong frame rate", "Export again at an accepted frame rate."),
+    "duration_s": ("fail", "Wrong duration", "Trim or extend the edit to fit."),
+    "bitrate_kbps": ("fail", "Bitrate out of range", "Export again within the required bitrate."),
+    "file_size_mb": ("fail", "File size out of range", "Change the export bitrate or length."),
+    "audio_channels": ("fail", "Wrong channel count", "Export again with the required channels."),
+    "sample_rate_hz": ("fail", "Wrong sample rate", "Export audio at the required sample rate."),
+    "loudness_lufs": ("fail", "Loudness off target", "Adjust the mix to the target and export again."),
+    "true_peak_dbtp": ("fail", "True peak out of range", "Apply a true-peak limiter and export again."),
+    "filename": ("fail", "Wrong file name", "Rename the file to match the pattern."),
+    "missing_video": ("fail", "No video track", "Check that this is the right file."),
     "scan_error": ("error", "Scan failed", "Obtain a readable export and rerun the scan."),
 }
 
 
-def finding(rule, start=None, end=None, measured=None, expected=None, approximate=False):
+def finding(rule, start=None, end=None, measured=None, expected=None, approximate=False,
+            severity=None):
     """A null start means the whole file. A null end after a start means end of file."""
-    severity, title, fix = RULES[rule]
-    row = {"rule": rule, "severity": severity, "title": title,
+    default, title, fix = RULES[rule]
+    row = {"rule": rule, "severity": severity or default, "title": title,
            "start": None if start is None else round(start, 3),
            "end": None if end is None else round(end, 3),
            "measured": measured, "expected": expected, "fix": fix}
@@ -125,10 +141,14 @@ def collect(flags, events, policy, *, spans=None, video=None, audio=None, bitrat
                                expected=f"{policy['min_kbps']}{top} kb/s"))
         else:
             out.append(finding(flag))
+    return ordered(out)
+
+
+def ordered(findings):
     order = {"error": 0, "fail": 1, "review": 2}
-    return sorted(out, key=lambda x: (order[x["severity"]], x["start"] is not None, x["start"] or 0))
+    return sorted(findings, key=lambda x: (order[x["severity"]], x["start"] is not None, x["start"] or 0))
 
 
 def verdict(findings):
-    found = {x["severity"] for x in findings}
+    found = {x["severity"] for x in findings if "waived" not in x}
     return next((level for level in ("error", "fail", "review") if level in found), "pass")

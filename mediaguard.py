@@ -1,7 +1,9 @@
 """Local quality checks for finite media files. Python 3.10+ and FFmpeg."""
 import argparse
+from fractions import Fraction
 import mg_audio
 import mg_findings
+import mg_spec
 import mg_video
 import json
 import math
@@ -84,6 +86,26 @@ def display_size(video):
     angle = round(float(angle))
     w, h = video["width"], video["height"]
     return (h, w, angle) if round(angle / 90) % 2 else (w, h, angle)
+
+
+def display_aspect(video, width, height, angle):
+    """Shape on screen, allowing for pixels that are not square."""
+    try:
+        pixel = Fraction(video.get("sample_aspect_ratio", "1:1").replace(":", "/")) or 1
+    except (ValueError, ZeroDivisionError):
+        pixel = 1
+    return float(Fraction(width, height) * (1 / pixel if round(angle / 90) % 2 else pixel))
+
+
+def container(form, path):
+    """FFmpeg reads several formats with one reader, so use the brand and extension."""
+    found = form.get("format_name", "").split(",")
+    if "mov" in found:
+        brand = form.get("tags", {}).get("major_brand", "qt").strip().lower()
+        return "mov" if brand == "qt" else "m4a" if brand.startswith("m4a") else "mp4"
+    if "matroska" in found:
+        return "webm" if path.suffix.lower() == ".webm" else "mkv"
+    return {"mpegts": "ts", "mpeg": "mpg", "mxf_opatom": "mxf"}.get(found[0], found[0])
 
 
 def expand(paths):
@@ -195,9 +217,11 @@ def scan(path, policy=None):
     return {"name": path.name, "duration": duration, "start_gap_ms": gap,
             "video_metrics": visual, "audio_metrics": metrics,
             "bit_rate": meta["format"].get("bit_rate"),
+            "container": container(meta["format"], path), "size_bytes": path.stat().st_size,
             "video": {**{k: video.get(k) for k in ("codec_name", "width", "height",
                                                   "avg_frame_rate")},
                       "display_width": wide, "display_height": high,
+                      "display_aspect": round(display_aspect(video, wide, high, angle), 4),
                       "rotation": angle} if video else None,
             "audio": {k: audio.get(k) for k in ("codec_name", "channels",
                                                 "sample_rate")} if audio else None,
@@ -205,7 +229,9 @@ def scan(path, policy=None):
             "status": "review" if flags or events else "pass", "verdict": mg_findings.verdict(findings)}
 
 
-def batch(paths, policy=None):
+def batch(paths, policy=None, spec=None):
+    if spec:
+        policy = {**(policy or {}), **spec["policy"]}
     rows = []
     paths = list(paths)
     for path, name in zip(paths, labels(paths)):
@@ -217,11 +243,76 @@ def batch(paths, policy=None):
             rows.append({"name": name, "status": "error", "error": reason(path, exc),
                          "verdict": "error", "events": [], "flags": ["scan_error"],
                          "findings": [mg_findings.finding("scan_error", measured=reason(path, exc))]})
-    return {"version": VERSION, "policy": {**POLICY, **(policy or {})}, "files": rows}
+        if spec:
+            rows[-1] = mg_spec.judge(rows[-1], spec)
+    report = {"version": VERSION, "policy": {**POLICY, **(policy or {})}, "files": rows}
+    if spec:
+        report["spec"] = mg_spec.describe(spec, rows)
+    return report
+
+
+def text(report):
+    """Readable result for the terminal."""
+    lines = []
+    for row in report["files"]:
+        lines.append(f"{row['verdict'].upper():<7}{row['name']}")
+        for x in row["findings"]:
+            level = "waived" if "waived" in x else x["severity"]
+            when = "" if x["start"] is None else f" at {x['start']:.2f} s"
+            values = x["measured"] or ""
+            if x["expected"]:
+                values = f"{values}, expected {x['expected']}"
+            lines.append(f"       {level}: {x['title']}{when}. {values}".rstrip(" ."))
+            if "waived" in x:
+                lines.append(f"         {x['waived']['reason']} (approved by {x['waived']['approved_by']})")
+    seen = [row["verdict"] for row in report["files"]]
+    spec = report["spec"]
+    lines += ["", f"{len(seen)} file{'' if len(seen) == 1 else 's'} against {spec['name']}: {seen.count('fail')} failed, "
+              f"{seen.count('review')} to review, {seen.count('pass')} passed, {seen.count('error')} could not be scanned"]
+    if spec["not_checked"]:
+        lines.append("Not in this spec, so not checked: " + ", ".join(spec["not_checked"]))
+    for w in spec["unused_waivers"]:
+        lines.append(f"Waiver not used: {w['file']}, {w['rule']}")
+    return "\n".join(lines)
+
+
+def check(argv):
+    """Judge files against a delivery spec."""
+    parser = argparse.ArgumentParser(prog="mediaguard check", description=check.__doc__, epilog=(
+        "Exit codes: 0 all passed, 1 a rule failed, 2 a scan or the spec could not be used, 3 review only."))
+    parser.add_argument("files", nargs="+", type=Path, help="Media files, or folders to search for media")
+    parser.add_argument("--spec", required=True, type=Path, help="Delivery spec in YAML")
+    parser.add_argument("-o", "--output", type=Path, help="Create a new JSON report")
+    args = parser.parse_args(argv)
+    try:
+        spec = mg_spec.load(args.spec)
+    except mg_spec.SpecError as exc:
+        parser.error(f"{args.spec.name} cannot be used:\n  " + str(exc).replace("\n", "\n  "))
+    except OSError:
+        parser.error(f"Cannot read {args.spec.name}")
+    if args.output and args.output.exists():
+        parser.error(f"{args.output.name} already exists")
+    files = expand(args.files)
+    if not files:
+        parser.error("No media files found")
+    report = batch(files, spec=spec)
+    print(text(report))
+    if args.output:
+        try:
+            with args.output.open("x", encoding="utf-8") as fp:
+                fp.write(json.dumps(report, indent=2, allow_nan=False) + "\n")
+        except OSError as exc:
+            parser.error(str(exc))
+    found = {row["verdict"] for row in report["files"]}
+    return next((code for level, code in (("error", 2), ("fail", 1), ("review", 3)) if level in found), 0)
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["check"]:
+        return check(argv[1:])
+    parser = argparse.ArgumentParser(
+        description=__doc__, epilog="To judge files against a delivery spec: mediaguard check FILES --spec SPEC.yaml")
     parser.add_argument("files", nargs="+", type=Path, help="Media files, or folders to search for media")
     parser.add_argument("-o", "--output", type=Path, help="Create a new JSON report")
     for option in ("black_s", "freeze_s", "silence_s", "max_start_gap_ms", "imbalance_db"):

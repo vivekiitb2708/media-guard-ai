@@ -135,6 +135,7 @@ function validFindings(f) {
   return ['pass','review','fail','error'].includes(f.verdict) && Array.isArray(f.findings) &&
     f.findings.every(x => ['review','fail','error'].includes(x?.severity) &&
       typeof x.title === 'string' && typeof x.fix === 'string' && text(x.measured) && text(x.expected) &&
+      (x.waived === undefined || typeof x.waived?.reason === 'string' && typeof x.waived.approved_by === 'string') &&
       (x.start === null || Number.isFinite(x.start)) && (x.end === null || Number.isFinite(x.end)));
 }
 
@@ -143,6 +144,8 @@ function valid(data) {
   const browser=['0.4.0','0.5.0'].includes(data?.version) && data.engine==='browser';
   if (data?.version==='0.5.0' && !['studio','project'].every(k =>
     typeof data.brand?.[k]==='string' && data.brand[k].length<=32)) return false;
+  const list = x => Array.isArray(x) && x.every(k => typeof k === 'string');
+  if (data?.spec !== undefined && !(typeof data.spec?.name === 'string' && list(data.spec.checked) && list(data.spec.not_checked))) return false;
   return (browser || ['0.1.0','0.2.0','0.3.0'].includes(data?.version)) &&
     ['black_s','freeze_s','silence_s',browser?'step_s':'max_start_gap_ms'].every(k => positive(data.policy?.[k])) &&
     Array.isArray(data.files) && data.files.length && data.files.length <= 1000 &&
@@ -182,6 +185,7 @@ function load(data, isDemo, urls=new Map()) {
     p.quiet_db + ' dB · Stream start gap > ' + p.max_start_gap_ms + ' ms.' +
     (p.imbalance_db ? ' Stereo difference above ' + p.imbalance_db +
       ' dB or one silent channel triggers review. Three consecutive same-sign samples at or above 99.99% of full scale suggest clipping.' : ''));
+  if (data.spec) put('rules','Checked against ' + data.spec.name + ' · ' + data.spec.checked.join(', ') + (data.spec.not_checked.length ? ' · Not checked: ' + data.spec.not_checked.join(', ') : '') + ' · ' + byId('rules').textContent);
   if(data.engine==='browser') put('rules','Black ≥ '+p.black_s+' s · Low motion ≥ '+p.freeze_s+' s · Silence ≥ '+p.silence_s+' s. Video is sampled at 4 Hz. Audio is decoded at 48 kHz. The full scanner adds stream timing, loudness and picture metrics.');
   draw();
 }
@@ -252,11 +256,11 @@ function inspect(f) {
   for (const x of f.findings || []) {
     const row = node('div', null, 'event');
     if (['black','silence','freeze'].includes(x.rule)) row.append(node('i',null,x.rule));
-    row.append((x.severity === 'fail' ? 'Fail · ' : '') + x.title,
+    row.append((x.waived ? 'Waived · ' : x.severity === 'fail' ? 'Fail · ' : '') + x.title,
       node('small', x.start === null ? 'Whole file' : (x.approximate ? '≈ ' : '') + time(x.start) + ' – ' +
         (x.end === null ? 'EOF' : time(x.end))));
     if (x.measured) row.append(node('small',x.expected ? 'Measured ' + x.measured + ' · Expected ' + x.expected : x.measured));
-    row.append(node('small',x.fix));
+    row.append(node('small',x.waived ? 'Waived: ' + x.waived.reason + ' · Approved by ' + x.waived.approved_by : x.fix));
     issues.append(row);
   }
   for (const flag of f.findings ? [] : f.flags) {

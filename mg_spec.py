@@ -243,10 +243,16 @@ def measure(rule, want, row, stem):
         ok = any(abs(have / float(ratio(x)) - 1) <= .01 for x in want)
         return ok, f"{video['display_width']}x{video['display_height']} ({have:.3f}:1)", one_of(want)
     if rule == "frame_rate":
-        have = mf.rate(video["avg_frame_rate"])
+        average, nominal = mf.rate(video["avg_frame_rate"]), mf.rate(video.get("nominal_frame_rate"))
+        have = average or nominal
         if have is None:
             return None, None, one_of(want) + " fps"
-        return any(abs(have - x) <= .005 for x in want), f"{have:.3f}".rstrip("0").rstrip(".") + " fps", one_of(want) + " fps"
+        # Phones drift slightly around the rate they record at. Judge the rate they aim for.
+        if average and nominal and abs(average / nominal - 1) <= .005:
+            have = nominal
+        varies = " average, variable" if average and nominal and have != nominal else ""
+        shown = f"{have:.3f}".rstrip("0").rstrip(".")
+        return any(abs(have - x) <= .005 for x in want), f"{shown} fps{varies}", one_of(want) + " fps"
     if rule == "audio_channels":
         return audio["channels"] in want, str(audio["channels"]), one_of(want)
     if rule == "sample_rate_hz":
@@ -286,8 +292,8 @@ def judge(row, spec):
         absent = [kind for kind in needs if needs[kind] and not row[kind]]
         for kind in absent:
             found = [x for x in found if x["rule"] != f"missing_{kind}"]
-            found.append(mf.finding(f"missing_{kind}", measured=f"no {kind} track",
-                                    expected="a track that meets " + ", ".join(needs[kind]), severity="fail"))
+            found.append(mf.finding(f"missing_{kind}", measured="0 tracks found",
+                                    expected=f"{kind} that meets " + ", ".join(needs[kind]), severity="fail"))
         for rule, want in rules.items():
             if any(rule in needs[kind] for kind in absent):
                 continue

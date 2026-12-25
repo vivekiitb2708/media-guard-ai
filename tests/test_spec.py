@@ -109,6 +109,16 @@ class RuleTests(unittest.TestCase):
                 x, = row["findings"]
                 self.assertTrue(x["measured"] and x["expected"] and x["fix"])
 
+    def test_phone_video_drifting_around_30_fps(self):
+        # Averages read from real phone clips in shotstack/test-media.
+        for average in ("7402500/246649", "32670000/1089859", "3993750/133049"):
+            drifting = {"avg_frame_rate": average, "nominal_frame_rate": "30/1"}
+            self.assertEqual(judge("frame_rate: 30", video=drifting)["verdict"], "pass")
+            self.assertEqual(judge("frame_rate: 29.97", video=drifting)["verdict"], "fail")
+        uneven = {"avg_frame_rate": "27/1", "nominal_frame_rate": "30/1"}
+        row = judge("frame_rate: 30", video=uneven)
+        self.assertEqual(row["findings"][0]["measured"], "27 fps average, variable")
+
     def test_unmeasurable_is_a_review_not_a_pass(self):
         self.assertEqual(judge("bitrate_kbps: {min: 1}", bit_rate=None)["verdict"], "review")
 

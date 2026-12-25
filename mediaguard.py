@@ -220,6 +220,7 @@ def scan(path, policy=None):
             "container": container(meta["format"], path), "size_bytes": path.stat().st_size,
             "video": {**{k: video.get(k) for k in ("codec_name", "width", "height",
                                                   "avg_frame_rate")},
+                      "nominal_frame_rate": video.get("r_frame_rate"),
                       "display_width": wide, "display_height": high,
                       "display_aspect": round(display_aspect(video, wide, high, angle), 4),
                       "rotation": angle} if video else None,

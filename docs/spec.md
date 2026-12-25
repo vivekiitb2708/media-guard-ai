@@ -29,7 +29,7 @@ A pass covers only the rules in the spec. Rules left out are listed as not check
 | video_codec, audio_codec | `[h264]` | FFmpeg names, such as `h264`, `hevc`, `prores`, `aac`, `pcm_s16le` |
 | resolution | `{min: 1080x1920}` or `[1080x1920, 1080x1080]` | Width x height as displayed, after rotation |
 | aspect_ratio | `"9:16"` | Displayed shape, within 1%. Keep the quotes |
-| frame_rate | `[25, 29.97]` | Average rate, within 0.005 fps |
+| frame_rate | `[25, 29.97]` | Nominal rate when the average is within 0.5% of it, as in most phone video. Otherwise the average. Matches within 0.005 fps, so 29.97 and 30 are different |
 | duration_s | `{min: 6, max: 30}` | Container duration |
 | bitrate_kbps | `{min: 5000}` | Average for the whole file, including audio. 1 kb is 1,000 bits |
 | file_size_mb | `{max: 500}` | 1 MB is 1,000,000 bytes |

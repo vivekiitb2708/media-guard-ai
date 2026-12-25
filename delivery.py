@@ -41,6 +41,11 @@ def findings(row):
             values = x["measured"] or ""
             if values and x["expected"]:
                 values = f"Measured {values}, expected {x['expected']}"
+            if "waived" in x:
+                w = x["waived"]
+                yield (location, x["title"] + " (waived)",
+                       f"{values}. Waived: {w['reason']}. Approved by {w['approved_by']}.")
+                continue
             yield (location, x["title"], f"{values}. {x['fix']}" if values else x["fix"])
         return
     for flag in row["flags"]:
@@ -90,6 +95,13 @@ def generate(data, title, output):
             p(title, 22, True), Spacer(1, 8),
             p(f"{len(rows)} files scanned    |    {counts[3]} failed    |    {counts[0]} to review    |    {counts[1]} passed    |    {counts[2]} errors", 12, True, teal),
             Spacer(1, 8), p("Times are minutes and seconds. Confirm each flag against the source before changing the edit. A pass covers only the checks listed below."), Spacer(1, 14)]
+    spec = data.get("spec")
+    if spec:
+        body.append(p(f"Checked against: {spec['name']}", 11, True))
+        body.append(p("Rules checked: " + ", ".join(spec["checked"]) + ".", 9))
+        if spec["not_checked"]:
+            body.append(p("Not in this spec, so not checked: " + ", ".join(spec["not_checked"]) + ".", 9))
+        body.append(Spacer(1, 12))
     for row in rows:
         label = {"error":"ERROR", "review":"REVIEW", "pass":"PASS", "fail":"FAIL"}[row.get("verdict", row["status"])]
         items = [[p(row["name"], 11, True, "#ffffff"), "", p(label, 10, True, "#ffffff")]]
@@ -130,6 +142,8 @@ def generate(data, title, output):
         bounds = [f"{label} {q[k]}" for k, label in (("min_width", "min width"), ("min_height", "min height"),
                   ("min_kbps", "min kb/s"), ("max_kbps", "max kb/s")) if q[k]]
         limits = "Delivery limits: " + ", ".join(bounds) if bounds else "No resolution or bitrate limits set"
+        if spec:
+            limits = "Delivery rules come from the spec named above"
         body.append(p(f"Frame numbers start at zero. Two sampled hits trigger review for sharpness below {q['blur_floor']}, noise above {q['noise_limit']} or grid edges above {q['block_limit']}. "
                       f"Review after {q['repeat_run']} consecutive repeated grayscale frames. "
                       f"{limits}.", 9))

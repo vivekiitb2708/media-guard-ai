@@ -1,0 +1,34 @@
+# Example delivery spec. Replace every value with your client's own brief.
+mediaguard_spec: 1
+name: Acme vertical ads
+
+# Breaking a rule is a FAIL. Leave a rule out and it is listed as not checked.
+rules:
+  container: [mp4, mov]
+  video_codec: [h264]
+  audio_codec: [aac]
+  resolution: {min: 1080x1920}
+  aspect_ratio: "9:16"            # keep the quotes
+  frame_rate: [24, 25, 30]
+  duration_s: {min: 6, max: 30}
+  bitrate_kbps: {min: 5000}
+  file_size_mb: {max: 500}
+  audio_channels: [2]
+  sample_rate_hz: [48000]
+  loudness_lufs: {target: -14, tolerance: 1}
+  true_peak_dbtp: {max: -1}
+  filename: "ACME_{campaign}_{version}_9x16"
+
+# These need a person to decide, so they are a REVIEW. Use off to skip one.
+review:
+  black_s: 0.5
+  freeze_s: 2
+  silence_s: 1
+  blur: off
+
+# An agreed exception. Every field is required and appears in the report.
+waivers:
+  - file: ACME_diwali_v3_9x16.mp4
+    rule: duration_s
+    reason: Client approved the 34 s cut
+    approved_by: Priya

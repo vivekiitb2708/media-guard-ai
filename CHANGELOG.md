@@ -7,6 +7,9 @@
 - Add manual authorized Video-Bench pilot workflow, archive checks and citation DOI for v0.8.0.
 - Publish the fixed 70-clip human-rated pilot and its negative result: 192 detector ties, 0.50 pairwise agreement (constant baseline). Retain the immutable v0.8.0 archive and do not claim broad temporal quality accuracy.
 
+- Add `mediaguard check FILES --spec SPEC.yaml`. Fourteen rules cover format, size, frame rate, duration, bitrate, audio, loudness, true peak and file names. Waivers record agreed exceptions. See [delivery specs](docs/spec.md). Requires PyYAML.
+- Add a [check on real footage](docs/real-footage.md), including three planted faults that are missed.
+- Report `container`, `size_bytes` and `display_aspect` for each file.
 - Add a `findings` list and a `verdict` to each scanned file. Findings carry a time range, measured and expected values and a suggested fix. Breaking a resolution or bitrate limit you set is a `fail`; everything else is a `review`. Existing fields and exit codes are unchanged.
 - Report blur, noise, block edges and repeated frames as time ranges, and list a held shot once instead of twice.
 - Judge resolution on displayed dimensions, so rotated phone video is checked the way a viewer sees it. Reports keep the stored size and add `display_width`, `display_height` and `rotation`.

@@ -9,6 +9,19 @@
 
 **Check a batch of media exports before delivery.** Drop short videos or audio into the browser to review black frames, freezes and audio faults. Select a finding to replay it, then download a PDF or JSON report. The full Python scanner adds picture quality, loudness and delivery checks.
 
+### Check exports against a client's spec
+
+```sh
+mediaguard check ./exports --spec examples/acme-vertical.yaml
+```
+
+```text
+FAIL   ACME_quiet_v1_9x16.mp4
+       fail: Loudness off target. -36.1 LUFS, expected -15 to -13 LUFS
+```
+
+Write the client's rules once, then get a pass, fail or review for every file. Nothing is uploaded. [Install](#full-local-scanner--030) · [Write a spec](docs/spec.md) · [Example](examples/acme-vertical.yaml)
+
 **[Open MediaGuard ↗](https://vivekiitb2708.github.io/media-guard-ai/?v=070)** · [Sample PDF](docs/sample-review.pdf) · [JSON](web/demo.json) · [Evaluation tasks](docs/evaluation.md) · [Implementation](mediaguard.py)
 
 [![Moving blue and violet ribbons from the eight-second test clip](web/poster.jpg)](https://vivekiitb2708.github.io/media-guard-ai/)

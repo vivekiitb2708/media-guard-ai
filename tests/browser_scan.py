@@ -100,7 +100,11 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     path.write_text(json.dumps(data))
     page.locator("#upload").set_input_files(path)
     page.wait_for_function("document.querySelector('#summary').innerText.includes('3 files')")
-    page.get_by_text("Pricing",exact=True).click()
+    page.get_by_text("For studios",exact=True).click()
+    page.wait_for_load_state("load")
+    assert page.get_by_role("link",name="Email Vivek about a batch").count()==2
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.goto(origin+"pricing.html")
     assert page.locator("#quote").get_attribute("href").startswith("mailto:vivekiitb2708@gmail.com?")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.goto(origin+"compare.html")

@@ -8,6 +8,14 @@ mediaguard check ./exports --spec client.yaml -o report.json
 
 Everything runs locally. Nothing is uploaded.
 
+## PDF report
+
+```sh
+mediaguard check ./exports --spec client.yaml --pdf report.pdf --client "Acme"
+```
+
+The PDF shows frames before, during and after a picture fault, or the soundtrack for a sound fault. The first 40 problems get a picture. To add pictures to a saved report, use `mediaguard-pdf report.json report.pdf --media ./exports`. Files are matched by name, and a name that matches more than one file gets no picture. The PDF contains frames from the media, so share it as carefully as the files themselves.
+
 ## Verdicts and exit codes
 
 | Verdict | Meaning | Exit |

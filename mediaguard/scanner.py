@@ -8,6 +8,7 @@ import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from fractions import Fraction
+from importlib.util import find_spec
 from pathlib import Path
 
 from . import __version__
@@ -288,6 +289,8 @@ def check(argv):
         "Exit codes: 0 all passed, 1 a rule failed, 2 a scan or the spec could not be used, 3 review only."))
     parser.add_argument("files", nargs="+", type=Path, help="Media files, or folders to search for media")
     parser.add_argument("--spec", required=True, type=Path, help="Delivery spec in YAML")
+    parser.add_argument("--pdf", type=Path, help="Create a new PDF report with a picture of each problem")
+    parser.add_argument("--client", help="Client or project name shown in the PDF")
     parser.add_argument("-o", "--output", type=Path, help="Create a new JSON report")
     parser.add_argument("-j", "--jobs", type=workers, default=DEFAULT_JOBS,
                         help=f"Files to scan at once (default {DEFAULT_JOBS}). More jobs use more memory")
@@ -298,8 +301,11 @@ def check(argv):
         parser.error(f"{args.spec.name} cannot be used:\n  " + str(exc).replace("\n", "\n  "))
     except OSError:
         parser.error(f"Cannot read {args.spec.name}")
-    if args.output and args.output.exists():
-        parser.error(f"{args.output.name} already exists")
+    for target in filter(None, (args.output, args.pdf)):
+        if target.exists():
+            parser.error(f"{target.name} already exists")
+    if args.pdf and not find_spec("reportlab"):
+        parser.error('PDF reports need one more package: python -m pip install "media-guard-ai[pdf]"')
     files = expand(args.files)
     if not files:
         parser.error("No media files found")
@@ -311,6 +317,13 @@ def check(argv):
         try:
             with args.output.open("x", encoding="utf-8") as fp:
                 fp.write(json.dumps(report, indent=2, allow_nan=False) + "\n")
+        except OSError as exc:
+            parser.error(str(exc))
+    if args.pdf:
+        from . import pdf
+        try:
+            pdf.save(report, "Delivery check", args.pdf, client=args.client,
+                     media=dict(zip(labels(files), files)))
         except OSError as exc:
             parser.error(str(exc))
     found = {row["verdict"] for row in report["files"]}

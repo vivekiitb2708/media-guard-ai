@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.0
+
+- Redesign the PDF for clients. It opens with the result, then shows each problem with frames or the soundtrack, the time, what was found and what the spec asked for.
+- Add `--pdf` and `--client` to `mediaguard check`, and `--media` to `mediaguard-pdf` for adding pictures to an existing report.
+- Store the spec's rule values in the report, so the PDF can list each requirement.
+- Add a page for studios with a sample report, and a fixed price for a starter batch.
+
 ## 0.9.0
 
 - Install as one `mediaguard` package instead of separate top-level modules. Commands are unchanged. In a checkout, use `python -m mediaguard` in place of `python mediaguard.py`, and `mediaguard.api:app` for the local API.

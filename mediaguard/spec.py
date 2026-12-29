@@ -320,5 +320,6 @@ def describe(spec, rows):
             for row in rows for x in row["findings"] if "waived" in x]
     unused = [w for w in spec["waivers"] if not any(w["file"] in u[:2] and w["rule"] == u[2] for u in used)]
     return {"name": spec["name"], "schema": VERSION, "sha256": spec["sha256"], "checked": list(spec["rules"]),
+            "rules": spec["rules"],
             "not_checked": [r for r in RULES if r not in spec["rules"]], "off": spec["off"],
             "unused_waivers": [{"file": w["file"], "rule": w["rule"]} for w in unused]}

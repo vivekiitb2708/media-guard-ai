@@ -29,7 +29,7 @@ You need Python 3.10 or newer and [FFmpeg](https://ffmpeg.org/download.html) 6 o
 python -m pip install "media-guard-ai[pdf]"
 ```
 
-Then copy [the example spec](https://github.com/vivekiitb2708/media-guard-ai/blob/main/examples/acme-vertical.yaml), replace the values with your client's brief and run `mediaguard check` on a folder. Add `-o report.json` to save the result and `mediaguard-pdf report.json report.pdf` to make a PDF for the client.
+Then copy [the example spec](https://github.com/vivekiitb2708/media-guard-ai/blob/main/examples/acme-vertical.yaml), replace the values with your client's brief and run `mediaguard check` on a folder. Add `--pdf report.pdf` for [a report you can send to a client](https://vivekiitb2708.github.io/media-guard-ai/studio/sample-report.pdf), with a picture of each problem, or `-o report.json` to save the data.
 
 With Docker instead, from the folder that holds your exports and spec:
 
@@ -37,6 +37,8 @@ With Docker instead, from the folder that holds your exports and spec:
 docker build -t mediaguard https://github.com/vivekiitb2708/media-guard-ai.git
 docker run --rm --network none -v "$PWD:/media:ro" mediaguard check exports --spec client.yaml
 ```
+
+Want it done for you? [See the studio service](https://vivekiitb2708.github.io/media-guard-ai/studios.html).
 
 No install: the [browser quick scan](https://vivekiitb2708.github.io/media-guard-ai/) checks up to 10 short files for black frames, freezes and audio faults. It does not read specs.
 
